@@ -1,0 +1,42 @@
+{
+  "allowedMembers": [
+    {
+      "rollId": "21951A0501",
+      "name": "Karthik Kondoju",
+      "passcode": "CTS101",
+      "active": true
+    },
+    {
+      "rollId": "21951A0502",
+      "name": "Ananya Sharma",
+      "passcode": "CTS102",
+      "active": true
+    },
+    {
+      "rollId": "21951A0503",
+      "name": "Rahul Verma",
+      "passcode": "CTS103",
+      "active": true
+    },
+    {
+      "rollId": "23951A0206",
+      "name": "K Karthik",
+      "passcode": "206",
+      "active": true
+    }
+  ],
+  "attempts": [],
+  "customQuestions": {
+    "secA_read": [],
+    "secA_repeat": [],
+    "secB": [],
+    "secC": {
+      "sva": [],
+      "tenses": [],
+      "articles": [],
+      "prepositions": [],
+      "voice": [],
+      "correction": []
+    }
+  }
+}

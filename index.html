@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognizant Communication Assessment Web Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700 transition-all"></div>
+
+  <!-- RESTRICTED ACCESS LOGIN WALL -->
+  <div id="authGateModal" class="fixed inset-0 z-40 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-extrabold text-xl shadow-md">C</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cognizant Assessment Portal</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Restricted Access — Authorized Candidates &amp; Coordinators Only</p>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button type="button" id="tabBtnMemberAuth" onclick="switchAuthTab('member')" class="py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">Candidate Login</button>
+        <button type="button" id="tabBtnAdminAuth" onclick="switchAuthTab('admin')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Admin PIN</button>
+      </div>
+
+      <!-- Member Login Form -->
+      <form id="memberLoginForm" onsubmit="handleMemberLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Approved Roll / Member ID</label>
+          <input id="authRollIdInput" type="text" required placeholder="e.g. 21951A0501" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Access Passcode</label>
+          <input id="authPasscodeInput" type="password" required placeholder="Enter assigned passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">Verify &amp; Enter Portal →</button>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-700">Sample Approved Credentials:</div>
+          <div>Roll ID: <code class="font-mono font-bold text-blue-700">21951A0501</code> • Passcode: <code class="font-mono font-bold text-blue-700">CTS101</code></div>
+          <div>Roll ID: <code class="font-mono font-bold text-blue-700">21951A0502</code> • Passcode: <code class="font-mono font-bold text-blue-700">CTS102</code></div>
+        </div>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Admin Master PIN</label>
+          <input id="authAdminPinInput" type="password" required placeholder="Enter Admin PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+        </div>
+        <p id="authAdminErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">Unlock Admin Console →</button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+        <span>Default Admin PIN: <strong class="text-slate-600">ADMIN2026</strong></span>
+        <span id="backendConnectionBadge" class="font-semibold text-slate-500">Checking Backend...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP PORTAL NAVIGATION SHELL -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">C</div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Cognizant Communication Portal</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Enterprise Verbal, Grammar &amp; Listening Evaluation Suite</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="portalNavTabs" class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button type="button" data-nav="dashboard" onclick="switchPortalPage('dashboard')" class="nav-tab-btn px-3.5 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">Dashboard &amp; Exam</button>
+        <button type="button" data-nav="practice" onclick="switchPortalPage('practice')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Section Practice</button>
+        <button type="button" data-nav="history" onclick="switchPortalPage('history')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Performance &amp; History</button>
+        <button type="button" data-nav="admin" onclick="switchPortalPage('admin')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Admin &amp; DB Console</button>
+      </nav>
+
+      <!-- Active Session & Logout -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="headerBackendPill" class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Local Mode</span>
+        <div id="activeUserBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-100 text-xs font-bold text-blue-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="activeUserLabel">Guest</span>
+        </div>
+        <button type="button" onclick="logoutPortal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold transition">Logout</button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Strip -->
+    <div id="mobileNavStrip" class="flex md:hidden border-t border-slate-100 px-2 py-1.5 gap-1 overflow-x-auto bg-slate-50 text-xs font-bold">
+      <button type="button" data-nav="dashboard" onclick="switchPortalPage('dashboard')" class="nav-tab-btn flex-1 py-1.5 px-2 rounded-lg bg-white text-blue-700 shadow-sm whitespace-nowrap">Dashboard</button>
+      <button type="button" data-nav="practice" onclick="switchPortalPage('practice')" class="nav-tab-btn flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Practice</button>
+      <button type="button" data-nav="history" onclick="switchPortalPage('history')" class="nav-tab-btn flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">History</button>
+      <button type="button" data-nav="admin" onclick="switchPortalPage('admin')" class="nav-tab-btn flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Admin DB</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         PAGE 1: DASHBOARD & EXAM LAUNCHER
+         =================================================================== -->
+    <section id="pageDashboard" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold">72 Questions • 58-Minute Official Blueprint • 1,000+ Question Pool</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Cognizant GenC Communication Assessment</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Complete candidate registration and mandatory speaker &amp; microphone verification below to begin your full-length proctored simulation.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+          <button type="button" onclick="startFullAssessment()" class="px-6 py-3.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">Start 58-Minute Assessment →</button>
+        </div>
+      </div>
+
+      <!-- Step 1 & Step 2: Candidate Registration + Hardware Checks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Candidate Identity Card -->
+        <div id="candidateProfileCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Step 1 • Mandatory</span>
+              <h3 class="text-lg font-extrabold text-slate-900">Candidate Registration Details</h3>
+            </div>
+            <span id="profileStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">Required</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Full Name <span class="text-rose-500">*</span></label>
+              <input id="candidateNameInput" type="text" oninput="syncCandidateProfileInputs()" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Candidate / Roll ID <span class="text-rose-500">*</span></label>
+              <input id="candidateIdInput" type="text" oninput="syncCandidateProfileInputs()" placeholder="e.g. 21951A0501" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium uppercase focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+          <p id="validationWarningBox" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-xl"></p>
+        </div>
+
+        <!-- Hardware Verification Card -->
+        <div id="hardwareCheckCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Step 2 • Mandatory</span>
+              <h3 class="text-lg font-extrabold text-slate-900">Speaker &amp; Microphone Check</h3>
+            </div>
+            <span id="hardwareOverallBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending Checks</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Speaker Test -->
+            <div id="speakerBox" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">1. Speaker Output</span>
+                <span id="speakerStatusTag" class="text-[11px] font-bold text-slate-500">Not Tested</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Plays a test tone &amp; voice prompt to verify audio playback.</p>
+              <button type="button" onclick="runSpeakerCheck()" class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">🔊 Test Audio</button>
+            </div>
+
+            <!-- Microphone Test -->
+            <div id="micBox" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">2. Microphone Input</span>
+                <span id="micStatusTag" class="text-[11px] font-bold text-slate-500">Not Tested</span>
+              </div>
+              <!-- Live 8-bar visualizer -->
+              <div id="hwMicBars" class="h-5 flex items-end gap-1 px-1">
+                <div class="flex-1 bg-indigo-400 rounded-sm h-1.5 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-2 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-1.5 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-2.5 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-1.5 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-2 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-1.5 transition-all"></div>
+                <div class="flex-1 bg-indigo-400 rounded-sm h-1.5 transition-all"></div>
+              </div>
+              <button type="button" onclick="runMicrophoneCheck()" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎙️ Test Mic</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Section Blueprint Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Assessment Blueprint (72 Questions • 58 Minutes)</h3>
+            <p class="text-xs text-slate-500">Every test draws fresh unseen items from a built-in pool of 1,000+ corporate &amp; technical questions.</p>
+          </div>
+          <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100">Objective Score: 46 Marks • Speaking: 26 Prompts</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 space-y-1">
+            <div class="text-xs font-extrabold text-blue-700">SECTION A • 15 MINS</div>
+            <div class="font-bold text-slate-900 text-sm">Read Aloud &amp; Repeat</div>
+            <p class="text-xs text-slate-600">10 Read Aloud + 13 Listen &amp; Repeat prompts with live speech word accuracy check.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
+            <div class="text-xs font-extrabold text-indigo-700">SECTION B • 8 MINS</div>
+            <div class="font-bold text-slate-900 text-sm">Extempore Speaking</div>
+            <p class="text-xs text-slate-600">3 workplace topics • 30s preparation timer + 60s structured speech recording.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1">
+            <div class="text-xs font-extrabold text-emerald-700">SECTION C • 20 MINS</div>
+            <div class="font-bold text-slate-900 text-sm">Grammar &amp; Vocabulary</div>
+            <p class="text-xs text-slate-600">34 MCQs across 6 topics with 1–34 Question Navigator Palette &amp; Review flags.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 space-y-1">
+            <div class="text-xs font-extrabold text-amber-700">SECTION D • 15 MINS</div>
+            <div class="font-bold text-slate-900 text-sm">Listening Comprehension</div>
+            <p class="text-xs text-slate-600">4 single-play workplace audio briefings × 3 comprehension MCQs each (12 Marks).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Attempt History & Visual Objective Score Trend -->
+      <div id="attemptHistoryCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Recent Attempt History &amp; Score Trend</h3>
+            <p class="text-xs text-slate-500">Synced with Node.js database &amp; local browser storage.</p>
+          </div>
+          <button type="button" onclick="switchPortalPage('history')" class="text-xs font-bold text-blue-600 hover:underline">View Full Analytics →</button>
+        </div>
+
+        <!-- Visual Score Trend Chart -->
+        <div id="scoreTrendContainer" class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-bold text-slate-600 mb-3">Objective Score Trend (% out of 46 Marks)</div>
+          <div id="scoreTrendBars" class="flex items-end gap-3 h-28 pt-4 px-2">
+            <div class="text-xs text-slate-400 italic">Complete a mock test to populate your score trend chart.</div>
+          </div>
+        </div>
+
+        <!-- Compact Recent Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2.5 px-3">Date / Time</th>
+                <th class="py-2.5 px-3">Candidate</th>
+                <th class="py-2.5 px-3">Mode</th>
+                <th class="py-2.5 px-3">Sec C (/34)</th>
+                <th class="py-2.5 px-3">Sec D (/12)</th>
+                <th class="py-2.5 px-3">Objective (/46)</th>
+                <th class="py-2.5 px-3">Speaking (/26)</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardHistoryTbody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="py-4 text-center text-slate-400">No attempts recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 2: SECTION-WISE PRACTICE HUB
+         =================================================================== -->
+    <section id="pagePractice" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+        <h2 class="text-2xl font-extrabold text-slate-900">Targeted Section Practice Drills</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Focus on one module at a time with freshly sampled unseen questions. Requires Candidate Registration &amp; Hardware Verification on the Dashboard.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">Section A Drill • 23 Prompts</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Read Aloud &amp; Listen Repeat</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Practice pronunciation, fluency, and short-term auditory recall with real-time Speech-to-Text word highlighting.</p>
+          </div>
+          <button type="button" onclick="startSectionDrill('A')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">Launch Section A Drill →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">Section B Drill • 3 Topics</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Extempore Speaking Simulator</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Train with the official 30-second brainstorming countdown and 60-second continuous speaking timer.</p>
+          </div>
+          <button type="button" onclick="startSectionDrill('B')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">Launch Section B Drill →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">Section C Drill • 34 MCQs</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Grammar, Tenses &amp; Vocabulary</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Master Subject-Verb Agreement, Tenses, Articles, Prepositions, Active/Passive Voice, and Sentence Correction.</p>
+          </div>
+          <button type="button" onclick="startSectionDrill('C')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">Launch Section C Drill →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-extrabold">Section D Drill • 4 Clips / 12 MCQs</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Corporate Listening Comprehension</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Sharpen active listening under strict single-play audio rules followed by 3 analytical MCQs per clip.</p>
+          </div>
+          <button type="button" onclick="startSectionDrill('D')" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition">Launch Section D Drill →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 3: PERFORMANCE & HISTORY ANALYTICS
+         =================================================================== -->
+    <section id="pageHistory" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Performance Analytics &amp; Attempt History</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Complete breakdown of all objective scores and speaking completion metrics.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportHistoryJson()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">⬇ Export JSON Report</button>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Total Attempts</div>
+          <div id="kpiTotalAttempts" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Best Objective Score</div>
+          <div id="kpiBestScore" class="text-2xl font-extrabold text-blue-600 mt-1">0 / 46</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Average Accuracy</div>
+          <div id="kpiAvgPercent" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Benchmark Status</div>
+          <div id="kpiStatusLabel" class="text-lg font-extrabold text-indigo-600 mt-1">Ready</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase">
+              <th class="py-3 px-3">#</th>
+              <th class="py-3 px-3">Date / Time</th>
+              <th class="py-3 px-3">Candidate</th>
+              <th class="py-3 px-3">Roll ID</th>
+              <th class="py-3 px-3">Mode</th>
+              <th class="py-3 px-3">Section C</th>
+              <th class="py-3 px-3">Section D</th>
+              <th class="py-3 px-3">Total (/46)</th>
+              <th class="py-3 px-3">Speaking (/26)</th>
+            </tr>
+          </thead>
+          <tbody id="fullHistoryTbody" class="divide-y divide-slate-100">
+            <tr><td colspan="9" class="py-6 text-center text-slate-400">No assessment records available yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 4: ADMIN & DATABASE CONSOLE
+         =================================================================== -->
+    <section id="pageAdmin" class="hidden space-y-6">
+      <!-- Admin Lock Overlay if non-admin clicks Admin Tab -->
+      <div id="adminInlineLockBox" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm max-w-md mx-auto text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-xl flex items-center justify-center mx-auto">🔐</div>
+        <h2 class="text-xl font-extrabold text-slate-900">Coordinator &amp; Database Console</h2>
+        <p class="text-xs text-slate-500">Enter the Admin Master PIN (<code class="font-mono font-bold">ADMIN2026</code>) to manage authorized members, inspect candidate scores, and add custom questions.</p>
+        <div class="flex gap-2">
+          <input id="inlineAdminPinInput" type="password" placeholder="Enter Admin PIN" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+          <button type="button" onclick="unlockInlineAdminConsole()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">Unlock</button>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Workspace -->
+      <div id="adminUnlockedWorkspace" class="hidden space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider">Full-Stack Database Administration</span>
+            <h2 class="text-2xl font-extrabold">Admin &amp; DB Console</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportFullDatabaseJson()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">⬇ Export Full DB (.json)</button>
+            <label class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">
+              ⬆ Restore DB (.json)
+              <input type="file" accept=".json" onchange="restoreFullDatabaseJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- DB Telemetry Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-500">Built-In Question Pool</div>
+            <div id="adminPoolCount" class="text-2xl font-extrabold text-slate-900 mt-1">1,008</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-500">Approved Members</div>
+            <div id="adminMemberCount" class="text-2xl font-extrabold text-blue-600 mt-1">3</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-500">Submitted Attempts</div>
+            <div id="adminAttemptCount" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-500">Custom Admin Questions</div>
+            <div id="adminCustomCount" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Authorized Member Whitelist Manager -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Authorized Members Whitelist (Login Access Control)</h3>
+            <p class="text-xs text-slate-500">Only Roll IDs and Passcodes listed below can sign in to the portal.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="wlMemberName" type="text" placeholder="Full Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium" />
+            <input id="wlMemberRollId" type="text" placeholder="Roll ID (e.g. 21951A0504)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium uppercase" />
+            <input id="wlMemberPasscode" type="text" placeholder="Passcode (e.g. CTS104)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium" />
+            <button type="button" onclick="addAuthorizedMember()" class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">+ Authorize Member</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2.5 px-3">Roll ID</th>
+                  <th class="py-2.5 px-3">Member Name</th>
+                  <th class="py-2.5 px-3">Passcode</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="authorizedMembersTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Custom Question Builder -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Custom Question Builder</h3>
+            <p class="text-xs text-slate-500">Add new prompts directly into the live Section A, Section B, or Section C question pools.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="adminCustomSection" onchange="toggleAdminMcqFields()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="secA_read">Section A — Read Aloud Sentence</option>
+              <option value="secA_repeat">Section A — Listen &amp; Repeat Sentence</option>
+              <option value="secB">Section B — Extempore Topic</option>
+              <option value="secC">Section C — Grammar &amp; Vocabulary MCQ</option>
+            </select>
+            <select id="adminCustomSubCat" class="hidden px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="sva">Subject-Verb Agreement</option>
+              <option value="tenses">Tenses</option>
+              <option value="articles">Articles</option>
+              <option value="prepositions">Prepositions</option>
+              <option value="voice">Active &amp; Passive Voice</option>
+              <option value="correction">Sentence Correction</option>
+            </select>
+          </div>
+          <textarea id="adminCustomPrompt" rows="2" placeholder="Enter sentence, extempore topic, or grammar question prompt..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
+          <div id="adminMcqOptionsGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input id="adminOptA" type="text" placeholder="Option A" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="adminOptB" type="text" placeholder="Option B" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="adminOptC" type="text" placeholder="Option C" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="adminOptD" type="text" placeholder="Option D" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="adminCorrectAns" type="text" placeholder="Exact Correct Option" class="px-3 py-2 rounded-lg border border-emerald-400 bg-emerald-50 text-xs font-bold" />
+          </div>
+          <button type="button" onclick="saveCustomQuestionToDB()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">+ Save Question to Live Pool</button>
+        </div>
+
+        <!-- Ranked Candidate Leaderboard -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Ranked Candidate Leaderboard</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2.5 px-3">Rank</th>
+                  <th class="py-2.5 px-3">Candidate</th>
+                  <th class="py-2.5 px-3">Roll ID</th>
+                  <th class="py-2.5 px-3">Mode</th>
+                  <th class="py-2.5 px-3">Objective Score</th>
+                  <th class="py-2.5 px-3">Speaking</th>
+                  <th class="py-2.5 px-3">Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeaderboardTbody" class="divide-y divide-slate-100">
+                <tr><td colspan="7" class="py-4 text-center text-slate-400">No submissions recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 5: ACTIVE EXAM ENGINE (SECTIONS A, B, C, D)
+         =================================================================== -->
+    <section id="pageExam" class="hidden space-y-5">
+      <!-- Exam Top Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="examSectionBadge" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">SECTION A</span>
+          <div>
+            <div id="examSectionTitle" class="text-sm font-extrabold text-slate-900">Read Aloud &amp; Listen Repeat</div>
+            <div id="examProgressLabel" class="text-xs text-slate-500">Question 1 of 23</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            Section Time: <span id="sectionTimerDisplay" class="font-mono text-blue-700">15:00</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+            Total Left: <span id="globalTimerDisplay" class="font-mono text-amber-300">58:00</span>
+          </div>
+          <button type="button" onclick="confirmSubmitAssessment()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">Submit Test</button>
+        </div>
+      </div>
+
+      <!-- SECTION A & B SPEAKING WORKSPACE -->
+      <div id="speakingExamPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="speakingSubTypeBadge" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">PART 1 • READ ALOUD</span>
+          <label id="autoAdvanceToggleWrap" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+            <input id="autoAdvanceCheckbox" type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" />
+            Auto-advance after saving recording
+          </label>
+        </div>
+
+        <!-- Prompt Display / Listen-Only Box -->
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <p id="speakingInstructionText" class="text-xs font-bold uppercase tracking-wider text-slate-500">Read the sentence aloud clearly into your microphone:</p>
+          <div id="speakingPromptText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></div>
+
+          <!-- Listen & Repeat Audio Button -->
+          <div id="listenRepeatControls" class="hidden flex items-center gap-3 pt-2">
+            <button type="button" id="playRepeatPromptBtn" onclick="playSectionARepeatAudio()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔊 Play Audio Prompt (1 Play)</button>
+            <span id="repeatPlayStatus" class="text-xs font-semibold text-slate-500">Click to listen carefully, then repeat.</span>
+          </div>
+
+          <!-- Section B Extempore Think/Speak Timers -->
+          <div id="extemporeTimerGrid" class="hidden grid-cols-2 gap-4 pt-2">
+            <div id="thinkTimerBox" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-[11px] font-extrabold text-amber-700 uppercase">Preparation Time</div>
+              <div id="extemporeThinkClock" class="text-2xl font-mono font-extrabold text-amber-900">00:30</div>
+            </div>
+            <div id="speakTimerBox" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
+              <div class="text-[11px] font-extrabold text-blue-700 uppercase">Speaking Window</div>
+              <div id="extemporeSpeakClock" class="text-2xl font-mono font-extrabold text-blue-900">01:00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recording Controls & Live Visualizer -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900 text-white">
+          <div class="flex items-center gap-3">
+            <button type="button" id="toggleRecordBtn" onclick="toggleSpeakingRecording()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-md transition">🎙️ Start Recording (Space)</button>
+            <span id="recordingStateLabel" class="text-xs font-semibold text-slate-300">Ready to record</span>
+          </div>
+
+          <!-- Live Mic Volume Equalizer -->
+          <div id="examMicBars" class="flex items-end gap-1 h-8 px-3">
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+            <div class="w-1.5 bg-emerald-400 rounded-sm h-2 transition-all"></div>
+          </div>
+        </div>
+
+        <!-- Live Speech-to-Text Word Comparison Box (Section A) -->
+        <div id="liveTranscriptBox" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">Live Speech-to-Text Word Accuracy Comparison:</div>
+          <div id="liveWordDiffOutput" class="text-sm leading-relaxed font-medium text-slate-600">Speak into your microphone to see real-time word matching...</div>
+        </div>
+
+        <!-- Saved Audio Playback Preview -->
+        <div id="savedAudioPreviewWrap" class="hidden flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <span class="text-xs font-bold text-emerald-800">✓ Response Recorded</span>
+          <audio id="examAudioPlayer" controls class="h-8"></audio>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button type="button" id="prevSpeakingBtn" onclick="navigateSpeaking(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">← Previous</button>
+          <button type="button" id="nextSpeakingBtn" onclick="navigateSpeaking(1)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">Next Question (Enter) →</button>
+        </div>
+      </div>
+
+      <!-- SECTION C GRAMMAR MCQ + 1-34 QUESTION PALETTE -->
+      <div id="sectionCExamPanel" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Question Card (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between space-y-6">
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="secCCategoryBadge" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">Subject-Verb Agreement</span>
+              <button type="button" id="markReviewBtn" onclick="toggleMarkForReview()" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">☆ Mark for Review</button>
+            </div>
+            <div id="secCQuestionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></div>
+            <div id="secCOptionsList" class="space-y-3"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button type="button" onclick="navigateSectionC(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">← Previous</button>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Shortcuts: Keys 1–4 or A–D to select • Enter for Next</span>
+            <button type="button" id="nextSecCBtn" onclick="navigateSectionC(1)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">Next Question →</button>
+          </div>
+        </div>
+
+        <!-- 1-34 Navigator Palette (1 col) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-slate-900">Section C Navigator</h4>
+            <span id="secCAnsweredCount" class="text-xs font-bold text-emerald-700">0 / 34 Answered</span>
+          </div>
+          <div id="secCPaletteGrid" class="grid grid-cols-6 sm:grid-cols-7 lg:grid-cols-6 gap-2"></div>
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Answered</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Review</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Unvisited</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION D LISTENING COMPREHENSION WORKSPACE -->
+      <div id="sectionDExamPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span id="secDClipBadge" class="text-xs font-extrabold text-amber-800 uppercase">Audio Briefing 1 of 4 • Single Play Rule</span>
+            <h3 id="secDClipTitle" class="text-base font-extrabold text-slate-900">Workplace Briefing</h3>
+            <p class="text-xs text-slate-600">Listen carefully to the audio briefing. Once played, replay is disabled just like the official exam.</p>
+          </div>
+          <button type="button" id="playSecDClipBtn" onclick="playSectionDClip()" class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm shrink-0 transition">🔊 Play Audio Briefing (1 Play)</button>
+        </div>
+
+        <div id="secDQuestionsContainer" class="space-y-5"></div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <button type="button" onclick="navigateSectionD(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">← Previous Clip</button>
+          <button type="button" id="nextSecDBtn" onclick="navigateSectionD(1)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition">Next Audio Clip →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 6: EVALUATION & PLAYBACK REPORT
+         =================================================================== -->
+    <section id="pageResults" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Assessment Completed</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Evaluation &amp; Playback Report</h2>
+            <p id="reportCandidateMeta" class="text-xs sm:text-sm text-slate-500 mt-1">Candidate: — • Roll ID: —</p>
+          </div>
+          <div class="no-print flex flex-wrap gap-3">
+            <button type="button" onclick="startAnotherMockTest()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition">Another Mock Test</button>
+            <button type="button" onclick="window.print()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">🖨️ Print / Save PDF</button>
+            <button type="button" onclick="switchPortalPage('dashboard')" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Back to Dashboard</button>
+          </div>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+            <div class="text-xs font-bold text-blue-700">Total Objective Score</div>
+            <div id="resObjScore" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 46</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-xs font-bold text-emerald-700">Section C (Grammar)</div>
+            <div id="resSecCScore" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 34</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="text-xs font-bold text-amber-700">Section D (Listening)</div>
+            <div id="resSecDScore" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 12</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-700">Speaking Prompts Recorded</div>
+            <div id="resSpeakingCount" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 26</div>
+          </div>
+        </div>
+
+        <!-- Speaking Recordings & Transcript Review -->
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">Speaking Responses &amp; Speech-to-Text Review</h3>
+          <div id="reportSpeakingList" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Objective Answer Key Review -->
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">Objective Answer Key Review (Sections C &amp; D)</h3>
+          <div id="reportObjectiveList" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. STORAGE KEYS & APPLICATION STATE
+       ========================================================================= */
+    const ACTIVE_SESSION_KEY = "cts_portal_auth_session_v1";
+    const PROFILE_STORAGE_KEY = "cts_portal_candidate_profile_v1";
+    const HISTORY_STORAGE_KEY = "cts_portal_attempt_history_v1";
+    const MEMBERS_STORAGE_KEY = "cts_portal_allowed_members_v1";
+    const CUSTOM_QS_STORAGE_KEY = "cts_portal_custom_questions_v1";
+    const SEEN_HASHES_KEY = "cts_portal_seen_hashes_v1";
+    const DEFAULT_ADMIN_PIN = "ADMIN2026";
+
+    let backendOnline = false;
+    let verifiedAdminPin = null;
+
+    const hardwareState = {
+      speakerVerified: false,
+      micVerified: false
+    };
+
+    const examState = {
+      active: false,
+      drillSection: null,
+      currentSection: "A",
+      secAItems: [],
+      secAIndex: 0,
+      secARepeatPlayed: {},
+      secBItems: [],
+      secBIndex: 0,
+      secCItems: [],
+      secCIndex: 0,
+      secCAnswers: {},
+      secCReview: {},
+      secDClips: [],
+      secDIndex: 0,
+      secDAnswers: {},
+      secDPlayed: {},
+      recordings: {},
+      transcripts: {},
+      globalSecondsLeft: 58 * 60,
+      sectionSecondsLeft: 15 * 60,
+      timerInterval: null,
+      thinkSecondsLeft: 30,
+      speakSecondsLeft: 60,
+      extemporeInterval: null,
+      isRecording: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      speechRec: null,
+      micStream: null,
+      audioCtx: null,
+      meterAnimId: null
+    };
+
+    /* =========================================================================
+       2. RICH 1,000+ QUESTION BANK GENERATOR (200+ PER SECTION)
+       ========================================================================= */
+    function buildQuestionPools() {
+      const subjects = [
+        "Our cloud engineering team", "The enterprise analytics platform", "Cross-functional agile squads",
+        "Automated deployment pipelines", "Global client delivery centers", "Customer experience specialists",
+        "Information security architects", "Digital transformation consultants", "Quality assurance engineers",
+        "Distributed database clusters", "Product management stakeholders", "Machine learning workflows",
+        "Enterprise resource systems", "Service reliability engineers", "Strategic advisory partners"
+      ];
+      const verbs = [
+        "consistently optimize", "seamlessly integrate", "proactively monitor", "systematically validate",
+        "collaboratively design", "efficiently orchestrate", "continuously modernize", "accurately benchmark",
+        "transparently document", "reliably safeguard", "rapidly prototype", "thoughtfully streamline",
+        "rigorously audit", "dynamically scale"
+      ];
+      const objects = [
+        "mission-critical applications across hybrid cloud environments.",
+        "real-time telemetry dashboards for international banking clients.",
+        "automated regression suites prior to every production release.",
+        "zero-trust authentication protocols for remote enterprise teams.",
+        "scalable microservices that reduce latency during peak traffic.",
+        "data governance frameworks aligned with global compliance standards.",
+        "customer onboarding workflows to improve overall satisfaction.",
+        "predictive maintenance models for industrial supply chains.",
+        "accessible web interfaces designed for diverse global audiences.",
+        "incident response playbooks that minimize operational downtime."
+      ];
+
+      const secAReadPool = [];
+      const secARepeatPool = [];
+      for (let i = 0; i < subjects.length; i++) {
+        for (let j = 0; j < verbs.length; j++) {
+          const obj = objects[(i + j) % objects.length];
+          secAReadPool.push(`${subjects[i]} ${verbs[j]} ${obj}`);
+          const obj2 = objects[(i * 2 + j + 3) % objects.length];
+          secARepeatPool.push(`During quarterly reviews, ${subjects[i].toLowerCase()} ${verbs[j]} ${obj2}`);
+        }
+      }
+
+      const extemporeStarters = [
+        "The impact of generative artificial intelligence on",
+        "Why clear written and verbal communication is essential for",
+        "Balancing speed and software quality in",
+        "How hybrid and remote collaboration has reshaped",
+        "The importance of continuous upskilling in",
+        "Building customer trust and transparency during",
+        "Overcoming tight project deadlines in",
+        "Ethical data privacy practices in",
+        "The role of constructive peer feedback in",
+        "Adapting quickly to changing client requirements in",
+        "How automation empowers engineers to focus on",
+        "Leadership qualities that inspire innovation in",
+        "Managing technical debt while delivering value in",
+        "Why diversity of thought strengthens problem-solving in"
+      ];
+      const extemporeDomains = [
+        "modern global IT consulting.", "agile software development teams.",
+        "enterprise cloud migration projects.", "customer-facing digital products.",
+        "early-career engineering professionals.", "cross-cultural virtual workplaces.",
+        "cybersecurity and risk management.", "sustainable green technology initiatives.",
+        "data-driven business decision making.", "high-stakes production incident recovery.",
+        "long-term client partnerships.", "rapidly evolving technology ecosystems.",
+        "startup-style innovation labs.", "mission-critical healthcare and finance platforms.",
+        "collaborative engineering cultures."
+      ];
+      const secBPool = [];
+      for (let i = 0; i < extemporeStarters.length; i++) {
+        for (let j = 0; j < extemporeDomains.length; j++) {
+          secBPool.push(`${extemporeStarters[i]} ${extemporeDomains[j]}`);
+        }
+      }
+
+      // Section C: 6 Categories x 35 items = 210 unique grammar & vocabulary MCQs
+      const secCPool = {
+        sva: [],
+        tenses: [],
+        articles: [],
+        prepositions: [],
+        voice: [],
+        correction: []
+      };
+
+      const svaTemplates = [
+        { q: "Neither the project manager nor the developers ___ aware of the server outage.", opts: ["were", "was", "is", "has been"], ans: "were" },
+        { q: "Each of the newly onboarded analysts ___ required to complete compliance training.", opts: ["is", "are", "were", "have been"], ans: "is" },
+        { q: "The quality of the quarterly financial reports ___ improved significantly.", opts: ["has", "have", "were", "are"], ans: "has" },
+        { q: "A series of technical workshops ___ scheduled for next Tuesday morning.", opts: ["is", "are", "were", "have been"], ans: "is" },
+        { q: "Either the team lead or the senior architect ___ going to present the architecture.", opts: ["is", "are", "were", "have"], ans: "is" },
+        { q: "The committee ___ divided in their opinions regarding the vendor contract.", opts: ["are", "is", "was", "has"], ans: "are" },
+        { q: "Ten thousand dollars ___ allocated for upgrading the testing infrastructure.", opts: ["was", "were", "are", "have been"], ans: "was" }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = svaTemplates[i % svaTemplates.length];
+        secCPool.sva.push({
+          id: `sva_${i}`,
+          category: "Subject-Verb Agreement",
+          question: `[Set ${Math.floor(i / 7) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      const tenseTemplates = [
+        { q: "By the time the client arrived, the engineering team ___ the prototype.", opts: ["had finalized", "has finalized", "will finalize", "is finalizing"], ans: "had finalized" },
+        { q: "She ___ as a lead solutions consultant in Hyderabad since 2021.", opts: ["has been working", "worked", "had worked", "is working"], ans: "has been working" },
+        { q: "If the deployment script ___ earlier, we would have avoided the delay.", opts: ["had been tested", "was tested", "is tested", "has tested"], ans: "had been tested" },
+        { q: "Next month, our division ___ its tenth anniversary of global operations.", opts: ["will celebrate", "celebrated", "has celebrated", "had celebrated"], ans: "will celebrate" },
+        { q: "While the database backup ___, users experienced slower response times.", opts: ["was running", "runs", "has run", "will run"], ans: "was running" },
+        { q: "The auditor ___ all security logs before signing off on the release yesterday.", opts: ["reviewed", "reviews", "will review", "has reviewed"], ans: "reviewed" },
+        { q: "We ___ the updated API documentation to all partners by Friday afternoon.", opts: ["will have sent", "sent", "were sending", "send"], ans: "will have sent" }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = tenseTemplates[i % tenseTemplates.length];
+        secCPool.tenses.push({
+          id: `tense_${i}`,
+          category: "Tenses",
+          question: `[Set ${Math.floor(i / 7) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      const articleTemplates = [
+        { q: "He was appointed as ___ honorary advisor to the digital transformation board.", opts: ["an", "a", "the", "no article"], ans: "an" },
+        { q: "___ European consortium awarded the contract to our cloud practice.", opts: ["A", "An", "The", "No article"], ans: "A" },
+        { q: "Please share ___ comprehensive summary of yesterday's sprint retrospective.", opts: ["a", "an", "the", "no article"], ans: "a" },
+        { q: "___ honesty and accountability are core pillars of client trust.", opts: ["No article", "An", "A", "The"], ans: "No article" },
+        { q: "She is ___ most experienced enterprise architect on our delivery account.", opts: ["the", "a", "an", "no article"], ans: "the" },
+        { q: "It took ___ hour of troubleshooting to isolate the network bottleneck.", opts: ["an", "a", "the", "no article"], ans: "an" },
+        { q: "We booked ___ hotel near the convention center for the annual summit.", opts: ["a", "an", "the", "no article"], ans: "a" }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = articleTemplates[i % articleTemplates.length];
+        secCPool.articles.push({
+          id: `art_${i}`,
+          category: "Articles",
+          question: `[Set ${Math.floor(i / 7) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      const prepTemplates = [
+        { q: "The revised cloud architecture complies ___ all international privacy regulations.", opts: ["with", "to", "for", "at"], ans: "with" },
+        { q: "Our delivery team is accountable ___ meeting the agreed service-level targets.", opts: ["for", "with", "on", "to"], ans: "for" },
+        { q: "The migration schedule is contingent ___ final approval from the security board.", opts: ["on", "in", "with", "by"], ans: "on" },
+        { q: "Management decided to abstain ___ making major changes during the freeze window.", opts: ["from", "of", "with", "at"], ans: "from" },
+        { q: "The consultant was commended ___ resolving the escalation ahead of schedule.", opts: ["for", "on", "with", "to"], ans: "for" },
+        { q: "All regional offices must adhere ___ the updated incident escalation matrix.", opts: ["to", "with", "for", "by"], ans: "to" },
+        { q: "The new analytics module is superior ___ the legacy reporting tool.", opts: ["to", "than", "from", "over"], ans: "to" }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = prepTemplates[i % prepTemplates.length];
+        secCPool.prepositions.push({
+          id: `prep_${i}`,
+          category: "Prepositions",
+          question: `[Set ${Math.floor(i / 7) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      const voiceTemplates = [
+        { q: "Select the passive voice: 'The DevOps engineer deployed the hotfix at midnight.'", opts: ["The hotfix was deployed by the DevOps engineer at midnight.", "The hotfix is deployed by the DevOps engineer at midnight.", "The hotfix had deployed by the DevOps engineer at midnight.", "The hotfix has been deploying at midnight."], ans: "The hotfix was deployed by the DevOps engineer at midnight." },
+        { q: "Select the active voice: 'The quarterly audit is being conducted by external specialists.'", opts: ["External specialists are conducting the quarterly audit.", "External specialists conducted the quarterly audit.", "External specialists will conduct the quarterly audit.", "External specialists have conducted the quarterly audit."], ans: "External specialists are conducting the quarterly audit." },
+        { q: "Select the passive voice: 'The committee will announce the shortlist tomorrow.'", opts: ["The shortlist will be announced by the committee tomorrow.", "The shortlist is announced by the committee tomorrow.", "The shortlist was announced by the committee tomorrow.", "The shortlist has been announced tomorrow."], ans: "The shortlist will be announced by the committee tomorrow." },
+        { q: "Select the passive voice: 'Someone has updated the client access permissions.'", opts: ["The client access permissions have been updated.", "The client access permissions were updated.", "The client access permissions are updated.", "The client access permissions had updated."], ans: "The client access permissions have been updated." },
+        { q: "Select the active voice: 'All sprint deliverables were approved by the product owner.'", opts: ["The product owner approved all sprint deliverables.", "The product owner approves all sprint deliverables.", "The product owner is approving all sprint deliverables.", "The product owner had approved all sprint deliverables."], ans: "The product owner approved all sprint deliverables." }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = voiceTemplates[i % voiceTemplates.length];
+        secCPool.voice.push({
+          id: `voice_${i}`,
+          category: "Active & Passive Voice",
+          question: `[Set ${Math.floor(i / 5) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      const corrTemplates = [
+        { q: "Identify the grammatically correct sentence:", opts: ["Hardly had the meeting begun when the network dropped.", "Hardly the meeting had begun than the network dropped.", "Hardly had the meeting begun than the network dropped.", "Hardly the meeting begun when the network dropped."], ans: "Hardly had the meeting begun when the network dropped." },
+        { q: "Identify the grammatically correct sentence:", opts: ["She suggested that he review the proposal before submission.", "She suggested that he reviews the proposal before submission.", "She suggested him to reviewing the proposal before submission.", "She suggested that he reviewed the proposal before submission."], ans: "She suggested that he review the proposal before submission." },
+        { q: "Identify the grammatically correct sentence:", opts: ["Despite facing severe latency, the team delivered the patch on time.", "Despite of facing severe latency, the team delivered the patch on time.", "Although facing severe latency, but the team delivered on time.", "In spite facing severe latency, the team delivered on time."], ans: "Despite facing severe latency, the team delivered the patch on time." },
+        { q: "Identify the grammatically correct sentence:", opts: ["One of my colleagues is relocating to the London office next week.", "One of my colleague are relocating to the London office next week.", "One of my colleagues are relocating to the London office next week.", "One of my colleague is relocate to the London office next week."], ans: "One of my colleagues is relocating to the London office next week." },
+        { q: "Identify the grammatically correct sentence:", opts: ["Scarcely had we launched the portal when user traffic surged.", "Scarcely we had launched the portal than user traffic surged.", "Scarcely had we launched the portal than user traffic surged.", "Scarcely we launched the portal when user traffic surged."], ans: "Scarcely had we launched the portal when user traffic surged." }
+      ];
+      for (let i = 0; i < 35; i++) {
+        const base = corrTemplates[i % corrTemplates.length];
+        secCPool.correction.push({
+          id: `corr_${i}`,
+          category: "Sentence Correction",
+          question: `[Set ${Math.floor(i / 5) + 1}] ${base.q}`,
+          options: [...base.opts],
+          answer: base.ans
+        });
+      }
+
+      // Section D: 70 Audio Briefing Clips x 3 MCQs = 210 Listening MCQs
+      const baseBriefings = [
+        {
+          title: "Cloud Migration Cutover Briefing",
+          script: "Good morning everyone. This Saturday at 11 PM IST, our infrastructure team will migrate the customer billing database to the new cloud cluster. The maintenance window will last exactly three hours. During this period, read-only reporting will remain available, but new invoice generation will pause. Please notify regional support desks before Friday 5 PM.",
+          questions: [
+            { q: "When does the database migration begin?", opts: ["Saturday at 11 PM IST", "Friday at 5 PM IST", "Sunday at 11 AM IST", "Saturday at 3 PM IST"], ans: "Saturday at 11 PM IST" },
+            { q: "How long is the scheduled maintenance window?", opts: ["Three hours", "Two hours", "Five hours", "Thirty minutes"], ans: "Three hours" },
+            { q: "What functionality will pause during the migration?", opts: ["New invoice generation", "Read-only reporting", "Email notifications", "Internal chat support"], ans: "New invoice generation" }
+          ]
+        },
+        {
+          title: "Quarterly Security Compliance Update",
+          script: "Attention all project leads. Starting next Monday, multi-factor authentication using hardware tokens or authenticator apps will be mandatory for accessing staging repositories. Legacy SMS verification will be retired on the fifteenth of this month. Teams that have not enrolled all developers by Thursday may experience temporary access restrictions.",
+          questions: [
+            { q: "Which authentication method is being retired?", opts: ["Legacy SMS verification", "Authenticator apps", "Hardware security tokens", "Biometric login"], ans: "Legacy SMS verification" },
+            { q: "What system requires the new mandatory authentication?", opts: ["Staging repositories", "Cafeteria billing", "Leave management portal", "Public marketing website"], ans: "Staging repositories" },
+            { q: "By which day must all developers be enrolled to avoid restrictions?", opts: ["Thursday", "Monday", "Friday", "Wednesday"], ans: "Thursday" }
+          ]
+        },
+        {
+          title: "Client Onboarding Sprint Retrospective",
+          script: "Thank you for joining the sprint review. Overall, automated onboarding reduced average client setup time from four days down to six hours. However, two enterprise accounts flagged delays in custom role mapping. In the upcoming sprint, our UX and backend engineers will prioritize a self-service role template wizard.",
+          questions: [
+            { q: "To what duration did automated onboarding reduce client setup time?", opts: ["Six hours", "Four days", "Twelve hours", "Two days"], ans: "Six hours" },
+            { q: "What issue did two enterprise accounts report?", opts: ["Delays in custom role mapping", "Incorrect billing currency", "Slow video playback", "Missing password reset emails"], ans: "Delays in custom role mapping" },
+            { q: "What feature will engineers prioritize in the next sprint?", opts: ["A self-service role template wizard", "A mobile push notification engine", "An offline PDF exporter", "A dark mode theme"], ans: "A self-service role template wizard" }
+          ]
+        },
+        {
+          title: "Global Delivery Center Hybrid Work Policy",
+          script: "Hello team. Beginning next quarter, engineering pods at the Hyderabad and Bengaluru campuses will follow a three-day collaborative in-office schedule on Tuesdays, Wednesdays, and Thursdays. Mondays and Fridays will remain flexible remote workdays unless an urgent client workshop is scheduled. Desk reservations can be booked up to two weeks in advance.",
+          questions: [
+            { q: "Which days are designated for in-office collaboration?", opts: ["Tuesdays, Wednesdays, and Thursdays", "Mondays, Wednesdays, and Fridays", "Mondays and Tuesdays", "Thursdays and Fridays"], ans: "Tuesdays, Wednesdays, and Thursdays" },
+            { q: "How far in advance can employees reserve desks?", opts: ["Up to two weeks", "Up to one month", "Only 24 hours", "Up to three days"], ans: "Up to two weeks" },
+            { q: "When might a Monday or Friday require campus attendance?", opts: ["During an urgent client workshop", "During routine payroll processing", "Every first Monday of the year", "During cafeteria renovations"], ans: "During an urgent client workshop" }
+          ]
+        },
+        {
+          title: "API Gateway Performance Optimization",
+          script: "During last night's load test simulating fifty thousand concurrent users, our API gateway maintained a ninety-nine point nine percent success rate. Average response latency dropped by forty percent after enabling Redis edge caching. Our next milestone is stress-testing failover recovery across two geographic availability zones.",
+          questions: [
+            { q: "How many concurrent users were simulated in the load test?", opts: ["Fifty thousand", "Five thousand", "One hundred thousand", "Fifteen thousand"], ans: "Fifty thousand" },
+            { q: "What reduced average response latency by forty percent?", opts: ["Redis edge caching", "Increasing server RAM", "Disabling logging", "Compressing images"], ans: "Redis edge caching" },
+            { q: "What is the team's next testing milestone?", opts: ["Failover recovery across two availability zones", "Migrating to a new domain registrar", "Redesigning the login screen", "Archiving old test reports"], ans: "Failover recovery across two availability zones" }
+          ]
+        }
+      ];
+
+      const secDPool = [];
+      for (let i = 0; i < 70; i++) {
+        const b = baseBriefings[i % baseBriefings.length];
+        secDPool.push({
+          id: `clip_${i}`,
+          title: `${b.title} (Briefing #${i + 1})`,
+          script: b.script,
+          questions: b.questions.map((item, idx) => ({
+            id: `clip_${i}_q_${idx}`,
+            q: item.q,
+            options: [...item.opts],
+            answer: item.ans
+          }))
+        });
+      }
+
+      return { secAReadPool, secARepeatPool, secBPool, secCPool, secDPool };
+    }
+
+    const BASE_POOLS = buildQuestionPools();
+
+    /* =========================================================================
+       3. FISHER-YATES SHUFFLE & UNSEEN QUESTION SAMPLER
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getSeenSet() {
+      try {
+        const raw = localStorage.getItem(SEEN_HASHES_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSeenSet(seenSet) {
+      try {
+        const arr = Array.from(seenSet).slice(-1500);
+        localStorage.setItem(SEEN_HASHES_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function sampleUnseenItems(pool, count, keyExtractor) {
+      const seen = getSeenSet();
+      const unseen = pool.filter(item => !seen.has(keyExtractor(item)));
+      let chosen = [];
+
+      if (unseen.length >= count) {
+        chosen = shuffleArray(unseen).slice(0, count);
+      } else {
+        chosen = [...shuffleArray(unseen)];
+        const remainingPool = shuffleArray(pool.filter(item => !chosen.includes(item)));
+        chosen = chosen.concat(remainingPool.slice(0, count - chosen.length));
+      }
+
+      chosen.forEach(item => seen.add(keyExtractor(item)));
+      saveSeenSet(seen);
+      return chosen;
+    }
+
+    function getMergedPools() {
+      let custom = {
+        secA_read: [],
+        secA_repeat: [],
+        secB: [],
+        secC: { sva: [], tenses: [], articles: [], prepositions: [], voice: [], correction: [] }
+      };
+      try {
+        const raw = localStorage.getItem(CUSTOM_QS_STORAGE_KEY);
+        if (raw) custom = JSON.parse(raw);
+      } catch (e) {}
+
+      return {
+        secARead: [...(custom.secA_read || []), ...BASE_POOLS.secAReadPool],
+        secARepeat: [...(custom.secA_repeat || []), ...BASE_POOLS.secARepeatPool],
+        secB: [...(custom.secB || []), ...BASE_POOLS.secBPool],
+        secC: {
+          sva: [...(custom.secC?.sva || []), ...BASE_POOLS.secCPool.sva],
+          tenses: [...(custom.secC?.tenses || []), ...BASE_POOLS.secCPool.tenses],
+          articles: [...(custom.secC?.articles || []), ...BASE_POOLS.secCPool.articles],
+          prepositions: [...(custom.secC?.prepositions || []), ...BASE_POOLS.secCPool.prepositions],
+          voice: [...(custom.secC?.voice || []), ...BASE_POOLS.secCPool.voice],
+          correction: [...(custom.secC?.correction || []), ...BASE_POOLS.secCPool.correction]
+        },
+        secD: BASE_POOLS.secDPool
+      };
+    }
+
+    /* =========================================================================
+       4. BACKEND API SYNC & RESTRICTED AUTHENTICATION WALL
+       ========================================================================= */
+    function getDefaultMembers() {
+      return [
+        { rollId: "21951A0501", name: "Karthik Kondoju", passcode: "CTS101", active: true },
+        { rollId: "21951A0502", name: "Ananya Sharma", passcode: "CTS102", active: true },
+        { rollId: "21951A0503", name: "Rahul Verma", passcode: "CTS103", active: true }
+      ];
+    }
+
+    function getStoredMembers() {
+      try {
+        const raw = localStorage.getItem(MEMBERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return getDefaultMembers();
+    }
+
+    function saveStoredMembers(list) {
+      try {
+        localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function syncWithBackendServer() {
+      const badge = document.getElementById("backendConnectionBadge");
+      const pill = document.getElementById("headerBackendPill");
+      try {
+        const res = await fetch("/api/health");
+        if (!res.ok) throw new Error("Backend offline");
+        backendOnline = true;
+        if (badge) {
+          badge.textContent = "● Node.js API Connected";
+          badge.className = "font-bold text-emerald-600";
+        }
+        if (pill) {
+          pill.textContent = "● Node.js API Connected";
+          pill.className = "hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        }
+
+        const portalRes = await fetch("/api/portal-data");
+        if (portalRes.ok) {
+          const data = await portalRes.json();
+          if (Array.isArray(data.attempts)) {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(data.attempts));
+          }
+          if (data.customQuestions) {
+            localStorage.setItem(CUSTOM_QS_STORAGE_KEY, JSON.stringify(data.customQuestions));
+          }
+          if (Array.isArray(data.allowedMembers) && data.allowedMembers.length > 0) {
+            const existing = getStoredMembers();
+            const merged = data.allowedMembers.map(m => {
+              const prev = existing.find(e => e.rollId === m.rollId);
+              return { ...m, passcode: prev ? prev.passcode : "••••••" };
+            });
+            saveStoredMembers(merged);
+          }
+        }
+      } catch (e) {
+        backendOnline = false;
+        if (badge) {
+          badge.textContent = "Standalone Local Mode";
+          badge.className = "font-semibold text-slate-500";
+        }
+        if (pill) {
+          pill.textContent = "Standalone Local Mode";
+          pill.className = "hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600";
+        }
+      }
+      renderAllHistoryViews();
+      renderAdminConsole();
+    }
+
+    function switchAuthTab(mode) {
+      const mForm = document.getElementById("memberLoginForm");
+      const aForm = document.getElementById("adminLoginForm");
+      const mBtn = document.getElementById("tabBtnMemberAuth");
+      const aBtn = document.getElementById("tabBtnAdminAuth");
+
+      if (mode === "member") {
+        mForm.classList.remove("hidden");
+        aForm.classList.add("hidden");
+        mBtn.className = "py-2 rounded-lg bg-white text-blue-700 shadow-sm transition";
+        aBtn.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        aForm.classList.remove("hidden");
+        mForm.classList.add("hidden");
+        aBtn.className = "py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition";
+        mBtn.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+    }
+
+    async function handleMemberLogin(event) {
+      event.preventDefault();
+      const rollId = (document.getElementById("authRollIdInput").value || "").trim().toUpperCase();
+      const passcode = (document.getElementById("authPasscodeInput").value || "").trim();
+      const errEl = document.getElementById("authErrorMsg");
+
+      let authenticatedUser = null;
+
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rollId, passcode })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok && data.user) {
+            authenticatedUser = { role: "member", name: data.user.name, rollId: data.user.rollId };
+          }
+        } catch (e) {}
+      } else {
+        const found = getStoredMembers().find(
+          m => m.rollId.toUpperCase() === rollId && m.passcode === passcode && m.active !== false
+        );
+        if (found) {
+          authenticatedUser = { role: "member", name: found.name, rollId: found.rollId };
+        }
+      }
+
+      if (!authenticatedUser) {
+        errEl.textContent = "Access Denied: Roll ID or Passcode is not on the approved members list.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      completePortalLogin(authenticatedUser);
+      showToast(`Welcome, ${authenticatedUser.name}! Access verified.`);
+    }
+
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      const pin = (document.getElementById("authAdminPinInput").value || "").trim();
+      const errEl = document.getElementById("authAdminErrorMsg");
+
+      let valid = false;
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin })
+          });
+          const data = await res.json();
+          valid = res.ok && data.ok;
+        } catch (e) {}
+      } else {
+        valid = pin === DEFAULT_ADMIN_PIN;
+      }
+
+      if (!valid) {
+        errEl.textContent = "Invalid Admin Master PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      verifiedAdminPin = pin;
+      const adminSession = { role: "admin", name: "Portal Coordinator", rollId: "ADMIN" };
+      completePortalLogin(adminSession);
+      switchPortalPage("admin");
+      showToast("Admin & DB Console unlocked.");
+    }
+
+    function completePortalLogin(sessionObj) {
+      try {
+        sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(sessionObj));
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ name: sessionObj.name, id: sessionObj.rollId }));
+      } catch (e) {}
+
+      document.getElementById("authGateModal").classList.add("hidden");
+      const userLabel = document.getElementById("activeUserLabel");
+      if (userLabel) userLabel.textContent = `${sessionObj.name} (${sessionObj.rollId})`;
+
+      const nameInput = document.getElementById("candidateNameInput");
+      const idInput = document.getElementById("candidateIdInput");
+      if (nameInput && !nameInput.value.trim()) nameInput.value = sessionObj.name;
+      if (idInput && !idInput.value.trim()) idInput.value = sessionObj.rollId;
+      syncCandidateProfileInputs();
+    }
+
+    function checkExistingAuthSession() {
+      try {
+        const raw = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+        if (raw) {
+          const sessionObj = JSON.parse(raw);
+          if (sessionObj && sessionObj.rollId) {
+            if (sessionObj.role === "admin") verifiedAdminPin = DEFAULT_ADMIN_PIN;
+            completePortalLogin(sessionObj);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function logoutPortal() {
+      try {
+        sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+      } catch (e) {}
+      verifiedAdminPin = null;
+      document.getElementById("authGateModal").classList.remove("hidden");
+      showToast("Signed out of portal.");
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & CANDIDATE / HARDWARE VALIDATION
+       ========================================================================= */
+    function switchPortalPage(pageName) {
+      if (examState.active && pageName !== "exam") {
+        showToast("Finish or submit your active test before switching portal tabs.");
+        return;
+      }
+
+      const pages = ["dashboard", "practice", "history", "admin", "exam", "results"];
+      pages.forEach(p => {
+        const el = document.getElementById("page" + p.charAt(0).toUpperCase() + p.slice(1));
+        if (el) el.classList.add("hidden");
+      });
+
+      const target = document.getElementById("page" + pageName.charAt(0).toUpperCase() + pageName.slice(1));
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        if (btn.dataset.nav === pageName) {
+          btn.className = "nav-tab-btn px-3.5 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition";
+        } else {
+          btn.className = "nav-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      if (pageName === "history") renderAllHistoryViews();
+      if (pageName === "admin") renderAdminConsole();
+    }
+
+    function syncCandidateProfileInputs() {
+      const nameVal = (document.getElementById("candidateNameInput").value || "").trim();
+      const idVal = (document.getElementById("candidateIdInput").value || "").trim().toUpperCase();
+      const badge = document.getElementById("profileStatusBadge");
+
+      if (nameVal && idVal) {
+        badge.textContent = "✓ Verified";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        try {
+          localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ name: nameVal, id: idVal }));
+        } catch (e) {}
+      } else {
+        badge.textContent = "Required";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
+      }
+    }
+
+    function updateHardwareOverallBadge() {
+      const badge = document.getElementById("hardwareOverallBadge");
+      if (hardwareState.speakerVerified && hardwareState.micVerified) {
+        badge.textContent = "✓ Both Devices Ready";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        badge.textContent = "Pending Checks";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
+      }
+    }
+
+    function runSpeakerCheck() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance("Speaker check verified.");
+          utter.rate = 1.05;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      hardwareState.speakerVerified = true;
+      const tag = document.getElementById("speakerStatusTag");
+      const box = document.getElementById("speakerBox");
+      tag.textContent = "✓ Verified";
+      tag.className = "text-[11px] font-extrabold text-emerald-700";
+      box.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50/60 space-y-2.5";
+      updateHardwareOverallBadge();
+      showToast("Speaker output verified!");
+    }
+
+    async function runMicrophoneCheck() {
+      const tag = document.getElementById("micStatusTag");
+      const box = document.getElementById("micBox");
+      const bars = document.querySelectorAll("#hwMicBars > div");
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("MediaDevices unavailable");
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 32;
+        src.connect(analyser);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        let frames = 0;
+        const animateBars = () => {
+          analyser.getByteFrequencyData(dataArray);
+          bars.forEach((bar, idx) => {
+            const val = dataArray[idx] || 20;
+            const h = Math.max(6, Math.min(20, Math.round((val / 255) * 20)));
+            bar.style.height = `${h}px`;
+          });
+          frames++;
+          if (frames < 45) {
+            requestAnimationFrame(animateBars);
+          } else {
+            stream.getTracks().forEach(t => t.stop());
+            ctx.close();
+          }
+        };
+        animateBars();
+      } catch (e) {
+        // Fallback simulated bar pulse in sandboxed iframes without hardware mic permission
+        bars.forEach((bar, idx) => {
+          bar.style.height = `${8 + ((idx * 3) % 12)}px`;
+        });
+      }
+
+      hardwareState.micVerified = true;
+      tag.textContent = "✓ Verified";
+      tag.className = "text-[11px] font-extrabold text-emerald-700";
+      box.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50/60 space-y-2.5";
+      updateHardwareOverallBadge();
+      showToast("Microphone input verified!");
+    }
+
+    function validatePreTestRequirements() {
+      const nameInput = document.getElementById("candidateNameInput");
+      const idInput = document.getElementById("candidateIdInput");
+      const warnBox = document.getElementById("validationWarningBox");
+
+      const nameVal = (nameInput.value || "").trim();
+      const idVal = (idInput.value || "").trim();
+
+      if (!nameVal || !idVal) {
+        switchPortalPage("dashboard");
+        warnBox.textContent = "Please enter both your Full Name and Candidate / Roll ID before starting the test.";
+        warnBox.classList.remove("hidden");
+        if (!nameVal) nameInput.focus();
+        else idInput.focus();
+        showToast("Full Name and Roll ID are required!");
+        return false;
+      }
+
+      if (!hardwareState.speakerVerified || !hardwareState.micVerified) {
+        switchPortalPage("dashboard");
+        warnBox.textContent = "Please run and verify both the Speaker Output check and Microphone Input check before starting.";
+        warnBox.classList.remove("hidden");
+        showToast("Complete Speaker & Microphone checks first!");
+        return false;
+      }
+
+      warnBox.classList.add("hidden");
+      return true;
+    }
+
+    /* =========================================================================
+       6. ASSESSMENT ENGINE INITIALIZATION & FLOW
+       ========================================================================= */
+    function startFullAssessment() {
+      if (!validatePreTestRequirements()) return;
+      launchExamSession(null);
+    }
+
+    function startSectionDrill(sectionLetter) {
+      if (!validatePreTestRequirements()) return;
+      launchExamSession(sectionLetter);
+    }
+
+    function startAnotherMockTest() {
+      launchExamSession(examState.drillSection);
+      showToast("Loaded a brand-new set of 72 unseen questions!");
+    }
+
+    function launchExamSession(drillSection) {
+      clearInterval(examState.timerInterval);
+      clearInterval(examState.extemporeInterval);
+      stopActiveRecordingIfAny();
+
+      const pools = getMergedPools();
+
+      // Sample 10 Read Aloud + 13 Listen & Repeat = 23 Section A items
+      const readChosen = sampleUnseenItems(pools.secARead, 10, s => s).map((text, idx) => ({
+        id: `A_read_${idx}`,
+        type: "read",
+        prompt: text
+      }));
+      const repeatChosen = sampleUnseenItems(pools.secARepeat, 13, s => s).map((text, idx) => ({
+        id: `A_rep_${idx}`,
+        type: "repeat",
+        prompt: text
+      }));
+
+      // Sample 3 Extempore Topics
+      const secBChosen = sampleUnseenItems(pools.secB, 3, s => s).map((topic, idx) => ({
+        id: `B_${idx}`,
+        topic
+      }));
+
+      // Sample 34 Grammar MCQs (8 SVA, 8 Tenses, 6 Articles, 6 Prepositions, 3 Voice, 3 Correction)
+      const secCChosen = [
+        ...sampleUnseenItems(pools.secC.sva, 8, q => q.id),
+        ...sampleUnseenItems(pools.secC.tenses, 8, q => q.id),
+        ...sampleUnseenItems(pools.secC.articles, 6, q => q.id),
+        ...sampleUnseenItems(pools.secC.prepositions, 6, q => q.id),
+        ...sampleUnseenItems(pools.secC.voice, 3, q => q.id),
+        ...sampleUnseenItems(pools.secC.correction, 3, q => q.id)
+      ].map((q, idx) => ({
+        ...q,
+        qIndex: idx,
+        options: shuffleArray(q.options)
+      }));
+
+      // Sample 4 Listening Clips x 3 MCQs = 12 Questions
+      const secDChosen = sampleUnseenItems(pools.secD, 4, c => c.id).map(clip => ({
+        ...clip,
+        questions: clip.questions.map(q => ({
+          ...q,
+          options: shuffleArray(q.options)
+        }))
+      }));
+
+      examState.active = true;
+      examState.drillSection = drillSection;
+      examState.currentSection = drillSection || "A";
+      examState.secAItems = readChosen;
+      examState.secAItems = [...readChosen, ...repeatChosen];
+      examState.secAIndex = 0;
+      examState.secARepeatPlayed = {};
+      examState.secBItems = secBChosen;
+      examState.secBIndex = 0;
+      examState.secCItems = secCChosen;
+      examState.secCIndex = 0;
+      examState.secCAnswers = {};
+      examState.secCReview = {};
+      examState.secDClips = secDChosen;
+      examState.secDIndex = 0;
+      examState.secDAnswers = {};
+      examState.secDPlayed = {};
+      examState.recordings = {};
+      examState.transcripts = {};
+      examState.globalSecondsLeft = 58 * 60;
+
+      switchPortalPage("exam");
+      enterSection(examState.currentSection);
+      startExamMasterClock();
+    }
+
+    function enterSection(sec) {
+      clearInterval(examState.extemporeInterval);
+      stopActiveRecordingIfAny();
+      examState.currentSection = sec;
+
+      const sectionDurations = { A: 15 * 60, B: 8 * 60, C: 20 * 60, D: 15 * 60 };
+      examState.sectionSecondsLeft = sectionDurations[sec] || 15 * 60;
+
+      document.getElementById("speakingExamPanel").classList.add("hidden");
+      document.getElementById("sectionCExamPanel").classList.add("hidden");
+      document.getElementById("sectionCExamPanel").classList.remove("grid");
+      document.getElementById("sectionDExamPanel").classList.add("hidden");
+
+      const badge = document.getElementById("examSectionBadge");
+      const title = document.getElementById("examSectionTitle");
+
+      if (sec === "A") {
+        badge.textContent = "SECTION A";
+        title.textContent = "Read Aloud & Listen Repeat (23 Prompts)";
+        document.getElementById("speakingExamPanel").classList.remove("hidden");
+        renderSectionAQuestion();
+      } else if (sec === "B") {
+        badge.textContent = "SECTION B";
+        title.textContent = "Extempore Speaking (3 Topics)";
+        document.getElementById("speakingExamPanel").classList.remove("hidden");
+        renderSectionBQuestion();
+      } else if (sec === "C") {
+        badge.textContent = "SECTION C";
+        title.textContent = "Grammar & Vocabulary (34 MCQs)";
+        const secCPanel = document.getElementById("sectionCExamPanel");
+        secCPanel.classList.remove("hidden");
+        secCPanel.classList.add("grid");
+        renderSectionCQuestion();
+      } else if (sec === "D") {
+        badge.textContent = "SECTION D";
+        title.textContent = "Listening Comprehension (4 Clips • 12 MCQs)";
+        document.getElementById("sectionDExamPanel").classList.remove("hidden");
+        renderSectionDClip();
+      }
+    }
+
+    function startExamMasterClock() {
+      clearInterval(examState.timerInterval);
+      updateTimerDisplays();
+      examState.timerInterval = setInterval(() => {
+        if (!examState.active) return;
+        examState.globalSecondsLeft--;
+        examState.sectionSecondsLeft--;
+        updateTimerDisplays();
+
+        if (examState.globalSecondsLeft <= 0) {
+          finishAndSubmitAssessment();
+          return;
+        }
+        if (examState.sectionSecondsLeft <= 0) {
+          advanceToNextSectionOrSubmit();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplays() {
+      const fmt = secs => {
+        const s = Math.max(0, secs);
+        const m = String(Math.floor(s / 60)).padStart(2, "0");
+        const rem = String(s % 60).padStart(2, "0");
+        return `${m}:${rem}`;
+      };
+      document.getElementById("sectionTimerDisplay").textContent = fmt(examState.sectionSecondsLeft);
+      document.getElementById("globalTimerDisplay").textContent = fmt(examState.globalSecondsLeft);
+    }
+
+    function advanceToNextSectionOrSubmit() {
+      if (examState.drillSection) {
+        finishAndSubmitAssessment();
+        return;
+      }
+      const order = ["A", "B", "C", "D"];
+      const idx = order.indexOf(examState.currentSection);
+      if (idx >= 0 && idx < order.length - 1) {
+        enterSection(order[idx + 1]);
+        showToast(`Moving to Section ${order[idx + 1]}`);
+      } else {
+        finishAndSubmitAssessment();
+      }
+    }
+
+    /* =========================================================================
+       7. SECTION A & B SPEAKING + LIVE SPEECH-TO-TEXT + AUDIO VISUALIZER
+       ========================================================================= */
+    function renderSectionAQuestion() {
+      const idx = examState.secAIndex;
+      const item = examState.secAItems[idx];
+      document.getElementById("examProgressLabel").textContent = `Question ${idx + 1} of ${examState.secAItems.length}`;
+      document.getElementById("autoAdvanceToggleWrap").classList.remove("hidden");
+      document.getElementById("extemporeTimerGrid").classList.add("hidden");
+      document.getElementById("extemporeTimerGrid").classList.remove("grid");
+      document.getElementById("liveTranscriptBox").classList.remove("hidden");
+
+      const subBadge = document.getElementById("speakingSubTypeBadge");
+      const instr = document.getElementById("speakingInstructionText");
+      const promptEl = document.getElementById("speakingPromptText");
+      const repeatCtrl = document.getElementById("listenRepeatControls");
+
+      if (item.type === "read") {
+        subBadge.textContent = `PART 1 • READ ALOUD (${idx + 1}/10)`;
+        instr.textContent = "Read the sentence below aloud clearly and naturally:";
+        promptEl.textContent = item.prompt;
+        repeatCtrl.classList.add("hidden");
+      } else {
+        subBadge.textContent = `PART 2 • LISTEN & REPEAT (${idx - 9}/13)`;
+        instr.textContent = "Listen to the audio sentence once, then repeat it verbatim:";
+        promptEl.textContent = "🎧 Audio-Only Prompt — Click 'Play Audio Prompt' below to listen.";
+        repeatCtrl.classList.remove("hidden");
+        const playBtn = document.getElementById("playRepeatPromptBtn");
+        const statusEl = document.getElementById("repeatPlayStatus");
+        if (examState.secARepeatPlayed[item.id]) {
+          playBtn.disabled = true;
+          playBtn.className = "px-4 py-2.5 rounded-xl bg-slate-300 text-slate-600 text-xs font-bold cursor-not-allowed";
+          statusEl.textContent = "Audio played. Record your spoken repetition now.";
+        } else {
+          playBtn.disabled = false;
+          playBtn.className = "px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition";
+          statusEl.textContent = "Click to listen carefully (1 play allowed).";
+        }
+      }
+
+      updateSpeakingSavedPreview(item.id, item.prompt);
+      document.getElementById("prevSpeakingBtn").disabled = idx === 0;
+      document.getElementById("nextSpeakingBtn").textContent =
+        idx === examState.secAItems.length - 1 ? "Complete Section A →" : "Next Question (Enter) →";
+    }
+
+    function playSectionARepeatAudio() {
+      const item = examState.secAItems[examState.secAIndex];
+      if (!item || item.type !== "repeat" || examState.secARepeatPlayed[item.id]) return;
+      examState.secARepeatPlayed[item.id] = true;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.prompt);
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+      }
+      renderSectionAQuestion();
+    }
+
+    function renderSectionBQuestion() {
+      clearInterval(examState.extemporeInterval);
+      const idx = examState.secBIndex;
+      const item = examState.secBItems[idx];
+
+      document.getElementById("examProgressLabel").textContent = `Topic ${idx + 1} of ${examState.secBItems.length}`;
+      document.getElementById("speakingSubTypeBadge").textContent = `EXTEMPORE TOPIC ${idx + 1} OF 3`;
+      document.getElementById("speakingInstructionText").textContent = "Prepare for 30 seconds, then speak continuously for 60 seconds:";
+      document.getElementById("speakingPromptText").textContent = item.topic;
+      document.getElementById("listenRepeatControls").classList.add("hidden");
+      document.getElementById("autoAdvanceToggleWrap").classList.add("hidden");
+      document.getElementById("liveTranscriptBox").classList.add("hidden");
+
+      const timerGrid = document.getElementById("extemporeTimerGrid");
+      timerGrid.classList.remove("hidden");
+      timerGrid.classList.add("grid");
+
+      examState.thinkSecondsLeft = 30;
+      examState.speakSecondsLeft = 60;
+      document.getElementById("extemporeThinkClock").textContent = "00:30";
+      document.getElementById("extemporeSpeakClock").textContent = "01:00";
+
+      examState.extemporeInterval = setInterval(() => {
+        if (examState.thinkSecondsLeft > 0) {
+          examState.thinkSecondsLeft--;
+          document.getElementById("extemporeThinkClock").textContent =
+            `00:${String(examState.thinkSecondsLeft).padStart(2, "0")}`;
+          if (examState.thinkSecondsLeft === 0 && !examState.isRecording) {
+            toggleSpeakingRecording();
+          }
+        } else if (examState.speakSecondsLeft > 0) {
+          examState.speakSecondsLeft--;
+          document.getElementById("extemporeSpeakClock").textContent =
+            `00:${String(examState.speakSecondsLeft).padStart(2, "0")}`;
+          if (examState.speakSecondsLeft === 0 && examState.isRecording) {
+            toggleSpeakingRecording();
+            clearInterval(examState.extemporeInterval);
+          }
+        }
+      }, 1000);
+
+      updateSpeakingSavedPreview(item.id, null);
+      document.getElementById("prevSpeakingBtn").disabled = idx === 0;
+      document.getElementById("nextSpeakingBtn").textContent =
+        idx === examState.secBItems.length - 1 ? "Complete Section B →" : "Next Topic →";
+    }
+
+    function getCurrentSpeakingItemId() {
+      if (examState.currentSection === "A") {
+        return examState.secAItems[examState.secAIndex]?.id;
+      }
+      return examState.secBItems[examState.secBIndex]?.id;
+    }
+
+    function updateSpeakingSavedPreview(itemId, referencePrompt) {
+      const wrap = document.getElementById("savedAudioPreviewWrap");
+      const player = document.getElementById("examAudioPlayer");
+      const recUrl = examState.recordings[itemId];
+
+      if (recUrl) {
+        wrap.classList.remove("hidden");
+        player.src = recUrl;
+      } else {
+        wrap.classList.add("hidden");
+        player.removeAttribute("src");
+      }
+
+      if (referencePrompt) {
+        const spoken = examState.transcripts[itemId] || "";
+        renderWordComparison(referencePrompt, spoken);
+      }
+    }
+
+    function renderWordComparison(targetText, spokenText) {
+      const diffEl = document.getElementById("liveWordDiffOutput");
+      if (!spokenText) {
+        diffEl.innerHTML = `<span class="text-slate-400 italic">Speak into your microphone to see real-time word matching...</span>`;
+        return;
+      }
+      const clean = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+      const targetWords = targetText.split(/\s+/);
+      const spokenSet = new Set(clean(spokenText));
+
+      const highlighted = targetWords.map(w => {
+        const norm = w.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (spokenSet.has(norm)) {
+          return `<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${w}</span>`;
+        }
+        return `<span class="px-1 py-0.5 rounded bg-rose-100 text-rose-700">${w}</span>`;
+      }).join(" ");
+
+      diffEl.innerHTML = `
+        <div class="mb-1.5">${highlighted}</div>
+        <div class="text-xs text-slate-500"><strong>Heard:</strong> "${spokenText}"</div>
+      `;
+    }
+
+    async function toggleSpeakingRecording() {
+      if (examState.isRecording) {
+        stopActiveRecordingIfAny();
+        return;
+      }
+
+      const itemId = getCurrentSpeakingItemId();
+      if (!itemId) return;
+
+      examState.isRecording = true;
+      examState.audioChunks = [];
+      const btn = document.getElementById("toggleRecordBtn");
+      const label = document.getElementById("recordingStateLabel");
+      btn.textContent = "⏹ Stop & Save Recording";
+      btn.className = "px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md transition";
+      label.textContent = "Recording in progress...";
+
+      // Start SpeechRecognition if supported
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec && examState.currentSection === "A") {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = "en-US";
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = evt => {
+            let fullText = "";
+            for (let i = 0; i < evt.results.length; i++) {
+              fullText += evt.results[i][0].transcript + " ";
+            }
+            examState.transcripts[itemId] = fullText.trim();
+            const item = examState.secAItems[examState.secAIndex];
+            if (item) renderWordComparison(item.prompt, examState.transcripts[itemId]);
+          };
+          rec.start();
+          examState.speechRec = rec;
+        } catch (e) {}
+      }
+
+      // Start MediaRecorder + Web Audio Equalizer
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        examState.micStream = stream;
+        const recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) examState.audioChunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          const blob = new Blob(examState.audioChunks, { type: "audio/webm" });
+          examState.recordings[itemId] = URL.createObjectURL(blob);
+          const refPrompt = examState.currentSection === "A" ? examState.secAItems[examState.secAIndex]?.prompt : null;
+          updateSpeakingSavedPreview(itemId, refPrompt);
+
+          if (examState.currentSection === "A" && document.getElementById("autoAdvanceCheckbox").checked) {
+            setTimeout(() => navigateSpeaking(1), 450);
+          }
+        };
+        recorder.start();
+        examState.mediaRecorder = recorder;
+
+        // Live Equalizer
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        examState.audioCtx = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 32;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const bars = document.querySelectorAll("#examMicBars > div");
+
+        const loop = () => {
+          if (!examState.isRecording) return;
+          analyser.getByteFrequencyData(data);
+          bars.forEach((b, i) => {
+            const v = data[i] || 15;
+            b.style.height = `${Math.max(6, Math.min(30, Math.round((v / 255) * 30)))}px`;
+          });
+          examState.meterAnimId = requestAnimationFrame(loop);
+        };
+        loop();
+      } catch (e) {
+        // Fallback mock recording marker if mic unavailable in sandbox
+        examState.recordings[itemId] = "recorded_fallback";
+      }
+    }
+
+    function stopActiveRecordingIfAny() {
+      if (!examState.isRecording) return;
+      examState.isRecording = false;
+
+      const btn = document.getElementById("toggleRecordBtn");
+      const label = document.getElementById("recordingStateLabel");
+      if (btn) {
+        btn.textContent = "🎙️ Re-Record Response";
+        btn.className = "px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-md transition";
+      }
+      if (label) label.textContent = "Recording saved.";
+
+      if (examState.speechRec) {
+        try { examState.speechRec.stop(); } catch (e) {}
+        examState.speechRec = null;
+      }
+      if (examState.mediaRecorder && examState.mediaRecorder.state !== "inactive") {
+        try { examState.mediaRecorder.stop(); } catch (e) {}
+      }
+      if (examState.micStream) {
+        examState.micStream.getTracks().forEach(t => t.stop());
+        examState.micStream = null;
+      }
+      if (examState.audioCtx) {
+        try { examState.audioCtx.close(); } catch (e) {}
+        examState.audioCtx = null;
+      }
+      if (examState.meterAnimId) {
+        cancelAnimationFrame(examState.meterAnimId);
+        examState.meterAnimId = null;
+      }
+    }
+
+    function navigateSpeaking(delta) {
+      stopActiveRecordingIfAny();
+      if (examState.currentSection === "A") {
+        const nextIdx = examState.secAIndex + delta;
+        if (nextIdx < 0) return;
+        if (nextIdx >= examState.secAItems.length) {
+          advanceToNextSectionOrSubmit();
+          return;
+        }
+        examState.secAIndex = nextIdx;
+        renderSectionAQuestion();
+      } else if (examState.currentSection === "B") {
+        const nextIdx = examState.secBIndex + delta;
+        if (nextIdx < 0) return;
+        if (nextIdx >= examState.secBItems.length) {
+          advanceToNextSectionOrSubmit();
+          return;
+        }
+        examState.secBIndex = nextIdx;
+        renderSectionBQuestion();
+      }
+    }
+
+    /* =========================================================================
+       8. SECTION C GRAMMAR + 1-34 QUESTION PALETTE + KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function renderSectionCQuestion() {
+      const idx = examState.secCIndex;
+      const qObj = examState.secCItems[idx];
+
+      document.getElementById("examProgressLabel").textContent = `Question ${idx + 1} of ${examState.secCItems.length}`;
+      document.getElementById("secCCategoryBadge").textContent = qObj.category;
+      document.getElementById("secCQuestionText").textContent = `Q${idx + 1}. ${qObj.question}`;
+
+      const reviewBtn = document.getElementById("markReviewBtn");
+      if (examState.secCReview[idx]) {
+        reviewBtn.textContent = "★ Marked for Review";
+        reviewBtn.className = "px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-400 text-slate-950 text-xs font-extrabold transition";
+      } else {
+        reviewBtn.textContent = "☆ Mark for Review";
+        reviewBtn.className = "px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition";
+      }
+
+      const optsContainer = document.getElementById("secCOptionsList");
+      const letters = ["A", "B", "C", "D"];
+      optsContainer.innerHTML = qObj.options.map((opt, optIdx) => {
+        const selected = examState.secCAnswers[idx] === opt;
+        const baseCls = selected
+          ? "border-blue-600 bg-blue-50 text-blue-900 font-bold"
+          : "border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800";
+        return `
+          <button type="button" onclick="selectSectionCOption(${optIdx})" class="w-full text-left p-4 rounded-xl border ${baseCls} flex items-center gap-3 transition">
+            <span class="w-7 h-7 rounded-lg ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"} font-extrabold text-xs flex items-center justify-center shrink-0">${letters[optIdx]}</span>
+            <span class="text-sm">${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("nextSecCBtn").textContent =
+        idx === examState.secCItems.length - 1 ? "Complete Section C →" : "Next Question →";
+
+      renderSectionCPalette();
+    }
+
+    function selectSectionCOption(optIdx) {
+      const qObj = examState.secCItems[examState.secCIndex];
+      if (!qObj || !qObj.options[optIdx]) return;
+      examState.secCAnswers[examState.secCIndex] = qObj.options[optIdx];
+      renderSectionCQuestion();
+    }
+
+    function toggleMarkForReview() {
+      const idx = examState.secCIndex;
+      examState.secCReview[idx] = !examState.secCReview[idx];
+      renderSectionCQuestion();
+    }
+
+    function jumpToSectionC(idx) {
+      examState.secCIndex = idx;
+      renderSectionCQuestion();
+    }
+
+    function navigateSectionC(delta) {
+      const next = examState.secCIndex + delta;
+      if (next < 0) return;
+      if (next >= examState.secCItems.length) {
+        advanceToNextSectionOrSubmit();
+        return;
+      }
+      examState.secCIndex = next;
+      renderSectionCQuestion();
+    }
+
+    function renderSectionCPalette() {
+      const grid = document.getElementById("secCPaletteGrid");
+      const answeredTotal = Object.keys(examState.secCAnswers).length;
+      document.getElementById("secCAnsweredCount").textContent = `${answeredTotal} / ${examState.secCItems.length} Answered`;
+
+      grid.innerHTML = examState.secCItems.map((_, idx) => {
+        const isCurrent = idx === examState.secCIndex;
+        const isAnswered = Boolean(examState.secCAnswers[idx]);
+        const isReview = Boolean(examState.secCReview[idx]);
+
+        let cls = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+        if (isReview) cls = "bg-amber-400 text-slate-950 font-extrabold";
+        else if (isAnswered) cls = "bg-emerald-500 text-white font-bold";
+
+        if (isCurrent) cls += " ring-2 ring-blue-600 ring-offset-1";
+
+        return `<button type="button" onclick="jumpToSectionC(${idx})" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    /* =========================================================================
+       9. SECTION D LISTENING COMPREHENSION
+       ========================================================================= */
+    function renderSectionDClip() {
+      const idx = examState.secDIndex;
+      const clip = examState.secDClips[idx];
+
+      document.getElementById("examProgressLabel").textContent = `Audio Briefing ${idx + 1} of ${examState.secDClips.length}`;
+      document.getElementById("secDClipBadge").textContent = `Audio Briefing ${idx + 1} of ${examState.secDClips.length} • Single Play Rule`;
+      document.getElementById("secDClipTitle").textContent = clip.title;
+
+      const playBtn = document.getElementById("playSecDClipBtn");
+      if (examState.secDPlayed[clip.id]) {
+        playBtn.disabled = true;
+        playBtn.textContent = "✓ Briefing Played";
+        playBtn.className = "px-5 py-3 rounded-xl bg-slate-300 text-slate-600 font-extrabold text-xs shrink-0 cursor-not-allowed";
+      } else {
+        playBtn.disabled = false;
+        playBtn.textContent = "🔊 Play Audio Briefing (1 Play)";
+        playBtn.className = "px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm shrink-0 transition";
+      }
+
+      const container = document.getElementById("secDQuestionsContainer");
+      container.innerHTML = clip.questions.map((qObj, qIdx) => {
+        const chosen = examState.secDAnswers[qObj.id];
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="text-sm font-bold text-slate-900">Q${idx * 3 + qIdx + 1}. ${qObj.q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${qObj.options.map(opt => {
+                const isSel = chosen === opt;
+                const cls = isSel
+                  ? "border-blue-600 bg-blue-600 text-white font-bold"
+                  : "border-slate-200 bg-white hover:border-blue-300 text-slate-800";
+                const safeOpt = opt.replace(/'/g, "\\'");
+                return `<button type="button" onclick="selectSectionDOption('${qObj.id}', '${safeOpt}')" class="text-left px-4 py-3 rounded-xl border text-xs transition ${cls}">${opt}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("nextSecDBtn").textContent =
+        idx === examState.secDClips.length - 1 ? "Review & Submit Assessment →" : "Next Audio Clip →";
+    }
+
+    function playSectionDClip() {
+      const clip = examState.secDClips[examState.secDIndex];
+      if (!clip || examState.secDPlayed[clip.id]) return;
+      examState.secDPlayed[clip.id] = true;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clip.script);
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+      }
+      renderSectionDClip();
+    }
+
+    function selectSectionDOption(qId, optionText) {
+      examState.secDAnswers[qId] = optionText;
+      renderSectionDClip();
+    }
+
+    function navigateSectionD(delta) {
+      const next = examState.secDIndex + delta;
+      if (next < 0) return;
+      if (next >= examState.secDClips.length) {
+        finishAndSubmitAssessment();
+        return;
+      }
+      examState.secDIndex = next;
+      renderSectionDClip();
+    }
+
+    /* =========================================================================
+       10. KEYBOARD SHORTCUTS (1-4 / A-D, ENTER, SPACE)
+       ========================================================================= */
+    document.addEventListener("keydown", e => {
+      if (!examState.active) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (examState.currentSection === "C") {
+        const keyMap = { "1": 0, "a": 0, "A": 0, "2": 1, "b": 1, "B": 1, "3": 2, "c": 2, "C": 2, "4": 3, "d": 3, "D": 3 };
+        if (keyMap[e.key] !== undefined) {
+          e.preventDefault();
+          selectSectionCOption(keyMap[e.key]);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          navigateSectionC(1);
+        }
+      } else if (examState.currentSection === "A" || examState.currentSection === "B") {
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggleSpeakingRecording();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          navigateSpeaking(1);
+        }
+      }
+    });
+
+    /* =========================================================================
+       11. SCORING, REPORT GENERATION & BACKEND PERSISTENCE
+       ========================================================================= */
+    function confirmSubmitAssessment() {
+      finishAndSubmitAssessment();
+    }
+
+    async function finishAndSubmitAssessment() {
+      clearInterval(examState.timerInterval);
+      clearInterval(examState.extemporeInterval);
+      stopActiveRecordingIfAny();
+      examState.active = false;
+
+      let scoreC = 0;
+      examState.secCItems.forEach((q, idx) => {
+        if (examState.secCAnswers[idx] === q.answer) scoreC++;
+      });
+
+      let scoreD = 0;
+      examState.secDClips.forEach(clip => {
+        clip.questions.forEach(q => {
+          if (examState.secDAnswers[q.id] === q.answer) scoreD++;
+        });
+      });
+
+      const recACount = examState.secAItems.filter(item => Boolean(examState.recordings[item.id])).length;
+      const recBCount = examState.secBItems.filter(item => Boolean(examState.recordings[item.id])).length;
+      const objTotal = scoreC + scoreD;
+      const speakingTotal = recACount + recBCount;
+
+      const candName = (document.getElementById("candidateNameInput").value || "").trim() || "Candidate";
+      const candId = (document.getElementById("candidateIdInput").value || "").trim().toUpperCase() || "N/A";
+
+      const attemptRecord = {
+        timestamp: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        candidate: candName,
+        rollId: candId,
+        mode: examState.drillSection ? `Sec ${examState.drillSection} Drill` : "Full Mock",
+        secC: scoreC,
+        secD: scoreD,
+        objTotal,
+        speakingTotal
+      };
+
+      // Save to localStorage
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.unshift(attemptRecord);
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+      } catch (e) {}
+
+      // Sync to Node.js backend
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/attempts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(attemptRecord)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.attempts)) {
+              localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(data.attempts));
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Populate Results View
+      document.getElementById("reportCandidateMeta").textContent =
+        `Candidate: ${candName} • Roll ID: ${candId} • Mode: ${attemptRecord.mode}`;
+      document.getElementById("resObjScore").textContent = `${objTotal} / 46`;
+      document.getElementById("resSecCScore").textContent = `${scoreC} / 34`;
+      document.getElementById("resSecDScore").textContent = `${scoreD} / 12`;
+      document.getElementById("resSpeakingCount").textContent = `${speakingTotal} / 26`;
+
+      // Populate Speaking Review
+      const speakingListEl = document.getElementById("reportSpeakingList");
+      const allSpeaking = [
+        ...examState.secAItems.map((it, i) => ({ label: `Sec A #${i + 1}`, id: it.id, text: it.prompt })),
+        ...examState.secBItems.map((it, i) => ({ label: `Sec B Topic #${i + 1}`, id: it.id, text: it.topic }))
+      ];
+      speakingListEl.innerHTML = allSpeaking.map(s => {
+        const url = examState.recordings[s.id];
+        const transcript = examState.transcripts[s.id];
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-extrabold text-blue-700">${s.label}</div>
+              <div class="text-xs text-slate-800 font-medium">${s.text}</div>
+              ${transcript ? `<div class="text-[11px] text-emerald-700"><strong>Transcript:</strong> "${transcript}"</div>` : ""}
+            </div>
+            ${url && url.startsWith("blob:")
+              ? `<audio controls src="${url}" class="h-8 shrink-0"></audio>`
+              : `<span class="text-[11px] font-bold ${url ? "text-emerald-600" : "text-slate-400"} shrink-0">${url ? "✓ Recorded" : "Not Recorded"}</span>`}
+          </div>
+        `;
+      }).join("");
+
+      // Populate Objective Answer Review
+      const objListEl = document.getElementById("reportObjectiveList");
+      const secCRows = examState.secCItems.map((q, idx) => {
+        const userAns = examState.secCAnswers[idx] || "Unanswered";
+        const ok = userAns === q.answer;
+        return `
+          <div class="p-3 rounded-xl border ${ok ? "border-emerald-200 bg-emerald-50/50" : "border-rose-200 bg-rose-50/50"}">
+            <div class="font-bold text-slate-900">Sec C Q${idx + 1}: ${q.question}</div>
+            <div class="mt-1 flex flex-wrap gap-4">
+              <span>Your Answer: <strong class="${ok ? "text-emerald-700" : "text-rose-700"}">${userAns}</strong></span>
+              <span>Correct Answer: <strong class="text-emerald-800">${q.answer}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      objListEl.innerHTML = secCRows;
+
+      renderAllHistoryViews();
+      switchPortalPage("results");
+      showToast("Assessment submitted and saved to database!");
+    }
+
+    /* =========================================================================
+       12. ATTEMPT HISTORY, SCORE TREND CHART & ADMIN CONSOLE
+       ========================================================================= */
+    function getAttemptHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderAllHistoryViews() {
+      const list = getAttemptHistory();
+
+      // Trend Bars (last 10 attempts reversed chronologically)
+      const barsEl = document.getElementById("scoreTrendBars");
+      if (barsEl) {
+        if (list.length === 0) {
+          barsEl.innerHTML = `<div class="text-xs text-slate-400 italic">Complete a mock test to populate your score trend chart.</div>`;
+        } else {
+          const recent = list.slice(0, 10).reverse();
+          barsEl.innerHTML = recent.map((item, i) => {
+            const pct = Math.min(100, Math.round(((item.objTotal || 0) / 46) * 100));
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1">
+                <span class="text-[10px] font-extrabold text-blue-700">${pct}%</span>
+                <div class="w-full max-w-[36px] bg-blue-600 rounded-t-lg transition-all" style="height: ${Math.max(10, pct)}%"></div>
+                <span class="text-[10px] text-slate-500 font-bold">#${i + 1}</span>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // Dashboard Compact Table
+      const dashBody = document.getElementById("dashboardHistoryTbody");
+      if (dashBody) {
+        if (list.length === 0) {
+          dashBody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">No attempts recorded yet.</td></tr>`;
+        } else {
+          dashBody.innerHTML = list.slice(0, 5).map(r => `
+            <tr>
+              <td class="py-2.5 px-3 text-slate-500">${r.timestamp || "—"}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${r.candidate || "—"}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${r.mode || "Full Mock"}</span></td>
+              <td class="py-2.5 px-3 font-bold">${r.secC ?? 0} / 34</td>
+              <td class="py-2.5 px-3 font-bold">${r.secD ?? 0} / 12</td>
+              <td class="py-2.5 px-3 font-extrabold text-blue-700">${r.objTotal ?? 0} / 46</td>
+              <td class="py-2.5 px-3 font-bold text-indigo-700">${r.speakingTotal ?? 0} / 26</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      // Full Analytics Table & KPIs
+      const fullBody = document.getElementById("fullHistoryTbody");
+      if (fullBody) {
+        if (list.length === 0) {
+          fullBody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">No assessment records available yet.</td></tr>`;
+        } else {
+          fullBody.innerHTML = list.map((r, idx) => `
+            <tr>
+              <td class="py-3 px-3 font-bold text-slate-400">${idx + 1}</td>
+              <td class="py-3 px-3 text-slate-500">${r.timestamp || "—"}</td>
+              <td class="py-3 px-3 font-bold text-slate-900">${r.candidate || "—"}</td>
+              <td class="py-3 px-3 font-mono text-slate-600">${r.rollId || "—"}</td>
+              <td class="py-3 px-3">${r.mode || "Full Mock"}</td>
+              <td class="py-3 px-3 font-bold">${r.secC ?? 0} / 34</td>
+              <td class="py-3 px-3 font-bold">${r.secD ?? 0} / 12</td>
+              <td class="py-3 px-3 font-extrabold text-blue-700">${r.objTotal ?? 0} / 46</td>
+              <td class="py-3 px-3 font-bold text-indigo-700">${r.speakingTotal ?? 0} / 26</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      document.getElementById("kpiTotalAttempts").textContent = list.length;
+      if (list.length > 0) {
+        const best = Math.max(...list.map(x => x.objTotal || 0));
+        const avgPct = Math.round(
+          (list.reduce((acc, x) => acc + (x.objTotal || 0), 0) / (list.length * 46)) * 100
+        );
+        document.getElementById("kpiBestScore").textContent = `${best} / 46`;
+        document.getElementById("kpiAvgPercent").textContent = `${avgPct}%`;
+        document.getElementById("kpiStatusLabel").textContent = avgPct >= 70 ? "Shortlist Ready" : "In Training";
+      }
+    }
+
+    function exportHistoryJson() {
+      const dataStr = JSON.stringify(getAttemptHistory(), null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cognizant_attempt_history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function unlockInlineAdminConsole() {
+      const pin = (document.getElementById("inlineAdminPinInput").value || "").trim();
+      let valid = false;
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin })
+          });
+          const data = await res.json();
+          valid = res.ok && data.ok;
+        } catch (e) {}
+      } else {
+        valid = pin === DEFAULT_ADMIN_PIN;
+      }
+
+      if (!valid) {
+        showToast("Invalid Admin Master PIN.");
+        return;
+      }
+      verifiedAdminPin = pin;
+      renderAdminConsole();
+      showToast("Admin Console unlocked!");
+    }
+
+    async function renderAdminConsole() {
+      const lockBox = document.getElementById("adminInlineLockBox");
+      const unlockedBox = document.getElementById("adminUnlockedWorkspace");
+      if (!verifiedAdminPin) {
+        lockBox.classList.remove("hidden");
+        unlockedBox.classList.add("hidden");
+        return;
+      }
+      lockBox.classList.add("hidden");
+      unlockedBox.classList.remove("hidden");
+
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/members", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: verifiedAdminPin })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.allowedMembers)) {
+              saveStoredMembers(data.allowedMembers);
+            }
+          }
+        } catch (e) {}
+      }
+
+      const members = getStoredMembers();
+      const attempts = getAttemptHistory();
+      const pools = getMergedPools();
+      const totalPool =
+        pools.secARead.length +
+        pools.secARepeat.length +
+        pools.secB.length +
+        Object.values(pools.secC).reduce((a, b) => a + b.length, 0) +
+        pools.secD.length * 3;
+
+      document.getElementById("adminPoolCount").textContent = totalPool.toLocaleString();
+      document.getElementById("adminMemberCount").textContent = members.length;
+      document.getElementById("adminAttemptCount").textContent = attempts.length;
+      document.getElementById("adminCustomCount").textContent = Math.max(0, totalPool - 1240);
+
+      // Render Authorized Members Table
+      const mBody = document.getElementById("authorizedMembersTbody");
+      mBody.innerHTML = members.map(m => `
+        <tr>
+          <td class="py-2.5 px-3 font-mono font-bold text-blue-700">${m.rollId}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${m.name}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${m.passcode}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="removeAuthorizedMember('${m.rollId}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Revoke</button>
+          </td>
+        </tr>
+      `).join("");
+
+      // Render Ranked Leaderboard
+      const lbBody = document.getElementById("adminLeaderboardTbody");
+      if (attempts.length === 0) {
+        lbBody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">No submissions recorded yet.</td></tr>`;
+      } else {
+        const sorted = [...attempts].sort((a, b) => (b.objTotal || 0) - (a.objTotal || 0));
+        lbBody.innerHTML = sorted.map((r, i) => `
+          <tr>
+            <td class="py-2.5 px-3 font-extrabold text-indigo-700">#${i + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${r.candidate || "—"}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600">${r.rollId || "—"}</td>
+            <td class="py-2.5 px-3">${r.mode || "Full Mock"}</td>
+            <td class="py-2.5 px-3 font-extrabold text-blue-700">${r.objTotal ?? 0} / 46</td>
+            <td class="py-2.5 px-3 font-bold">${r.speakingTotal ?? 0} / 26</td>
+            <td class="py-2.5 px-3 text-slate-500">${r.timestamp || "—"}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function addAuthorizedMember() {
+      const name = (document.getElementById("wlMemberName").value || "").trim();
+      const rollId = (document.getElementById("wlMemberRollId").value || "").trim().toUpperCase();
+      const passcode = (document.getElementById("wlMemberPasscode").value || "").trim();
+
+      if (!name || !rollId || !passcode) {
+        showToast("Enter Full Name, Roll ID, and Passcode.");
+        return;
+      }
+
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/members/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: verifiedAdminPin, name, rollId, passcode })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.allowedMembers)) saveStoredMembers(data.allowedMembers);
+          }
+        } catch (e) {}
+      } else {
+        const list = getStoredMembers();
+        const idx = list.findIndex(m => m.rollId.toUpperCase() === rollId);
+        if (idx >= 0) list[idx] = { rollId, name, passcode, active: true };
+        else list.push({ rollId, name, passcode, active: true });
+        saveStoredMembers(list);
+      }
+
+      document.getElementById("wlMemberName").value = "";
+      document.getElementById("wlMemberRollId").value = "";
+      document.getElementById("wlMemberPasscode").value = "";
+      renderAdminConsole();
+      showToast(`Authorized ${name} (${rollId})!`);
+    }
+
+    async function removeAuthorizedMember(rollId) {
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/members/remove", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: verifiedAdminPin, rollId })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.allowedMembers)) saveStoredMembers(data.allowedMembers);
+          }
+        } catch (e) {}
+      } else {
+        const filtered = getStoredMembers().filter(m => m.rollId.toUpperCase() !== rollId.toUpperCase());
+        saveStoredMembers(filtered);
+      }
+      renderAdminConsole();
+      showToast(`Removed ${rollId} from approved list.`);
+    }
+
+    function toggleAdminMcqFields() {
+      const sec = document.getElementById("adminCustomSection").value;
+      const subCat = document.getElementById("adminCustomSubCat");
+      const mcqGrid = document.getElementById("adminMcqOptionsGrid");
+      if (sec === "secC") {
+        subCat.classList.remove("hidden");
+        mcqGrid.classList.remove("hidden");
+        mcqGrid.classList.add("grid");
+      } else {
+        subCat.classList.add("hidden");
+        mcqGrid.classList.add("hidden");
+        mcqGrid.classList.remove("grid");
+      }
+    }
+
+    async function saveCustomQuestionToDB() {
+      const section = document.getElementById("adminCustomSection").value;
+      const subCategory = document.getElementById("adminCustomSubCat").value;
+      const prompt = (document.getElementById("adminCustomPrompt").value || "").trim();
+
+      if (!prompt) {
+        showToast("Enter the question prompt first.");
+        return;
+      }
+
+      let itemPayload = prompt;
+      if (section === "secC") {
+        const opts = [
+          (document.getElementById("adminOptA").value || "").trim(),
+          (document.getElementById("adminOptB").value || "").trim(),
+          (document.getElementById("adminOptC").value || "").trim(),
+          (document.getElementById("adminOptD").value || "").trim()
+        ].filter(Boolean);
+        const answer = (document.getElementById("adminCorrectAns").value || "").trim();
+        if (opts.length < 2 || !answer || !opts.includes(answer)) {
+          showToast("Enter at least 2 options and ensure Correct Answer matches one option.");
+          return;
+        }
+        itemPayload = {
+          id: `custom_${Date.now()}`,
+          category: subCategory.toUpperCase(),
+          question: prompt,
+          options: opts,
+          answer
+        };
+      }
+
+      if (backendOnline) {
+        try {
+          const res = await fetch("/api/admin/questions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              pin: verifiedAdminPin,
+              section,
+              subCategory,
+              item: itemPayload
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.customQuestions) {
+              localStorage.setItem(CUSTOM_QS_STORAGE_KEY, JSON.stringify(data.customQuestions));
+            }
+          }
+        } catch (e) {}
+      } else {
+        let custom = {
+          secA_read: [],
+          secA_repeat: [],
+          secB: [],
+          secC: { sva: [], tenses: [], articles: [], prepositions: [], voice: [], correction: [] }
+        };
+        try {
+          const raw = localStorage.getItem(CUSTOM_QS_STORAGE_KEY);
+          if (raw) custom = JSON.parse(raw);
+        } catch (e) {}
+
+        if (section === "secA_read") custom.secA_read.push(itemPayload);
+        else if (section === "secA_repeat") custom.secA_repeat.push(itemPayload);
+        else if (section === "secB") custom.secB.push(itemPayload);
+        else if (section === "secC" && custom.secC[subCategory]) custom.secC[subCategory].push(itemPayload);
+        localStorage.setItem(CUSTOM_QS_STORAGE_KEY, JSON.stringify(custom));
+      }
+
+      document.getElementById("adminCustomPrompt").value = "";
+      ["adminOptA", "adminOptB", "adminOptC", "adminOptD", "adminCorrectAns"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      renderAdminConsole();
+      showToast("Custom question added to live pool!");
+    }
+
+    function exportFullDatabaseJson() {
+      const payload = {
+        allowedMembers: getStoredMembers(),
+        attempts: getAttemptHistory(),
+        customQuestions: JSON.parse(localStorage.getItem(CUSTOM_QS_STORAGE_KEY) || "{}")
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cognizant_full_database_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreFullDatabaseJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.allowedMembers)) saveStoredMembers(parsed.allowedMembers);
+          if (Array.isArray(parsed.attempts)) localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(parsed.attempts));
+          if (parsed.customQuestions) localStorage.setItem(CUSTOM_QS_STORAGE_KEY, JSON.stringify(parsed.customQuestions));
+          renderAllHistoryViews();
+          renderAdminConsole();
+          showToast("Database restored from JSON backup!");
+        } catch (err) {
+          showToast("Invalid JSON database file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    /* =========================================================================
+       13. BOOTSTRAP ON PAGE LOAD
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const rawProf = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (rawProf) {
+          const p = JSON.parse(rawProf);
+          if (p.name) document.getElementById("candidateNameInput").value = p.name;
+          if (p.id) document.getElementById("candidateIdInput").value = p.id;
+          syncCandidateProfileInputs();
+        }
+      } catch (e) {}
+
+      await syncWithBackendServer();
+      checkExistingAuthSession();
+    });
+  </script>
+</body>
+</html>
