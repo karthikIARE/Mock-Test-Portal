@@ -1,6 +1,6 @@
 {
 "name": "cognizant-portal",
-"version": "1.0.0",
+"version": "1.1.0",
 "description": "Full-stack mock assessment portal for Cognizant Communication Assessment",
 "main": "server.js",
 "scripts": {
