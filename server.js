@@ -34,6 +34,26 @@ const DEFAULT_DB = {
   }
 };
 
+function normalizeCustomQuestions(rawCustom) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_DB.customQuestions));
+  if (!rawCustom || typeof rawCustom !== 'object' || Array.isArray(rawCustom)) {
+    return base;
+  }
+  return {
+    secA_read: Array.isArray(rawCustom.secA_read) ? rawCustom.secA_read : [],
+    secA_repeat: Array.isArray(rawCustom.secA_repeat) ? rawCustom.secA_repeat : [],
+    secB: Array.isArray(rawCustom.secB) ? rawCustom.secB : [],
+    secC: {
+      sva: Array.isArray(rawCustom.secC?.sva) ? rawCustom.secC.sva : [],
+      tenses: Array.isArray(rawCustom.secC?.tenses) ? rawCustom.secC.tenses : [],
+      articles: Array.isArray(rawCustom.secC?.articles) ? rawCustom.secC.articles : [],
+      prepositions: Array.isArray(rawCustom.secC?.prepositions) ? rawCustom.secC.prepositions : [],
+      voice: Array.isArray(rawCustom.secC?.voice) ? rawCustom.secC.voice : [],
+      correction: Array.isArray(rawCustom.secC?.correction) ? rawCustom.secC.correction : []
+    }
+  };
+}
+
 function readDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
@@ -45,7 +65,7 @@ function readDB() {
     return {
       allowedMembers: Array.isArray(parsed.allowedMembers) ? parsed.allowedMembers : DEFAULT_DB.allowedMembers,
       attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-      customQuestions: parsed.customQuestions || DEFAULT_DB.customQuestions
+      customQuestions: normalizeCustomQuestions(parsed.customQuestions)
     };
   } catch (err) {
     console.error('Database read error:', err);
@@ -66,7 +86,7 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, status: 'online', timestamp: new Date().toISOString() });
 });
 
-// Member Login Verification
+// Member Login Verification (Supports /api/login and /api/auth/member)
 app.post(['/api/login', '/api/auth/member'], (req, res) => {
   const { rollId, passcode } = req.body || {};
   if (!rollId || !passcode) {
@@ -85,7 +105,7 @@ app.post(['/api/login', '/api/auth/member'], (req, res) => {
   res.json({ ok: true, success: true, user: session, session });
 });
 
-// Admin Master PIN Verification
+// Admin Master PIN Verification (Supports /api/admin/verify and /api/auth/admin)
 app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   const { pin } = req.body || {};
   if (String(pin || '').trim().toUpperCase() === ADMIN_PIN) {
@@ -120,7 +140,7 @@ app.post('/api/admin/members', (req, res) => {
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
-// Add or Update Member
+// Add or Update Authorized Member
 app.post(['/api/members', '/api/admin/members/add'], (req, res) => {
   const { pin, name, rollId, passcode } = req.body || {};
   if (pin !== undefined && String(pin).trim().toUpperCase() !== ADMIN_PIN) {
@@ -145,7 +165,7 @@ app.post(['/api/members', '/api/admin/members/add'], (req, res) => {
   res.json({ ok: true, members: db.allowedMembers, allowedMembers: db.allowedMembers });
 });
 
-// Remove Member
+// Remove Authorized Member
 app.delete('/api/members/:rollId', (req, res) => {
   const rollId = String(req.params.rollId || '').trim().toUpperCase();
   const db = readDB();
@@ -200,33 +220,31 @@ app.post(['/api/questions/custom', '/api/admin/questions'], (req, res) => {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   const db = readDB();
-  if (payload.section && payload.item) {
-    if (payload.section === 'secA_read') db.customQuestions.secA_read.push(payload.item);
-    else if (payload.section === 'secA_repeat') db.customQuestions.secA_repeat.push(payload.item);
-    else if (payload.section === 'secB') db.customQuestions.secB.push(payload.item);
-    else if (payload.section === 'secC' && payload.subCategory && db.customQuestions.secC[payload.subCategory]) {
-      db.customQuestions.secC[payload.subCategory].push(payload.item);
-    }
-  } else if (payload.prompt) {
-    const sec = payload.sec || 'A_read';
-    if (sec === 'A_read') db.customQuestions.secA_read.push(payload.prompt);
-    else if (sec === 'A_repeat') db.customQuestions.secA_repeat.push(payload.prompt);
-    else if (sec === 'B_speak') db.customQuestions.secB.push(payload.prompt);
-    else if (sec === 'C_mcq') {
-      db.customQuestions.secC.correction.push({
-        q: payload.prompt,
-        options: payload.options || [],
-        answer: payload.answer || ''
-      });
-    }
-  } else {
+  const section = payload.section || payload.sec;
+  const subCategory = payload.subCategory || 'correction';
+  const item = payload.item || payload;
+
+  if (!item || !item.prompt) {
     return res.status(400).json({ ok: false, error: 'Question prompt is required.' });
   }
+
+  if (section === 'secA_read' || section === 'A_read') {
+    db.customQuestions.secA_read.unshift(item.prompt);
+  } else if (section === 'secA_repeat' || section === 'A_repeat') {
+    db.customQuestions.secA_repeat.unshift(item.prompt);
+  } else if (section === 'secB' || section === 'B_speak') {
+    db.customQuestions.secB.unshift(item.prompt);
+  } else if ((section === 'secC' || section === 'C_mcq') && db.customQuestions.secC[subCategory]) {
+    db.customQuestions.secC[subCategory].unshift(item);
+  } else {
+    return res.status(400).json({ ok: false, error: 'Invalid question section.' });
+  }
+
   writeDB(db);
   res.json({ ok: true, customQuestions: db.customQuestions });
 });
 
-// Front-End Fallback
+// Front-end Fallback (Express v4 & v5 compatible)
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
