@@ -46,6 +46,31 @@
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
 
   <!-- =========================================================================
+       CUSTOM IN-APP CONFIRMATION MODAL (FOR EXITING AN ACTIVE EXAM SAFELY)
+       ========================================================================= -->
+  <div id="exitExamConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-5">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-extrabold shrink-0">⚠️</div>
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Leave Active Assessment?</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            An assessment is currently in progress. Leaving now will stop all timers and discard your active session.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <button type="button" onclick="cancelExamExit()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">
+          Stay in Assessment
+        </button>
+        <button type="button" onclick="confirmExamExitToDashboard()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+          End &amp; Return to Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        AUTHORIZED ACCESS GATE MODAL (NO SAMPLE CREDENTIALS OR PIN HINTS)
        ========================================================================= -->
   <div id="authGateModal" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -482,7 +507,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="text-xs font-bold text-slate-500">Live Question Pool</div>
-          <div id="adminStatPool" class="text-2xl font-extrabold text-slate-900 mt-1">1,080</div>
+          <div id="adminStatPool" class="text-2xl font-extrabold text-slate-900 mt-1">1,120</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="text-xs font-bold text-slate-500">Authorized Members</div>
@@ -941,7 +966,6 @@
 
       // 4. English Grammar Pool (220 Fill-in-the-blank MCQs: Active/Passive Voice, Tenses, Synonyms, Antonyms)
       const grammarSeeds = [
-        // Active / Passive Voice
         { cat: "Active / Passive Voice", q: "Fill in the blank (Passive Voice): The critical security patch _____ by the DevOps engineer at midnight.", opts: ["was deployed", "deployed", "has deployed", "deploying"], ans: "was deployed" },
         { cat: "Active / Passive Voice", q: "Fill in the blank (Active Voice): External auditors _____ the annual compliance review this week.", opts: ["are conducting", "are being conducted", "were conducted", "been conducting"], ans: "are conducting" },
         { cat: "Active / Passive Voice", q: "Fill in the blank (Passive Voice): The final shortlist _____ by the recruitment panel tomorrow morning.", opts: ["will be announced", "will announce", "announces", "has announced"], ans: "will be announced" },
@@ -949,7 +973,6 @@
         { cat: "Active / Passive Voice", q: "Fill in the blank (Active Voice): The product owner _____ every sprint deliverable before the demo.", opts: ["approved", "was approved", "is approved", "been approved"], ans: "approved" },
         { cat: "Active / Passive Voice", q: "Fill in the blank (Passive Voice): By whom _____ this automated testing pipeline designed?", opts: ["was", "did", "has", "were"], ans: "was" },
 
-        // Tenses
         { cat: "Tenses", q: "Fill in the blank (Tenses): By the time the client arrives tomorrow, our team _____ the prototype.", opts: ["will have completed", "completed", "completes", "was completing"], ans: "will have completed" },
         { cat: "Tenses", q: "Fill in the blank (Tenses): Priya _____ as a principal cloud architect in Hyderabad since 2021.", opts: ["has been working", "worked", "had worked", "is worked"], ans: "has been working" },
         { cat: "Tenses", q: "Fill in the blank (Tenses): If the script _____ earlier, the server outage could have been avoided.", opts: ["had been tested", "was tested", "is tested", "has tested"], ans: "had been tested" },
@@ -957,14 +980,12 @@
         { cat: "Tenses", q: "Fill in the blank (Tenses): The release lead _____ all error logs before approving the build yesterday.", opts: ["reviewed", "reviews", "will review", "is reviewing"], ans: "reviewed" },
         { cat: "Tenses", q: "Fill in the blank (Tenses): Next month, our engineering center _____ its tenth anniversary.", opts: ["will celebrate", "celebrated", "has celebrated", "had celebrated"], ans: "will celebrate" },
 
-        // Synonyms
         { cat: "Synonyms", q: "Fill in the blank with the closest synonym of 'MITIGATE': New automated alerts help _____ operational risks.", opts: ["alleviate", "aggravate", "neglect", "provoke"], ans: "alleviate" },
         { cat: "Synonyms", q: "Fill in the blank with the closest synonym of 'METICULOUS': She conducted a _____ audit of the financial ledger.", opts: ["thorough", "careless", "hasty", "vague"], ans: "thorough" },
         { cat: "Synonyms", q: "Fill in the blank with the closest synonym of 'PRAGMATIC': The architect proposed a _____ solution within budget.", opts: ["practical", "theoretical", "impulsive", "fragile"], ans: "practical" },
         { cat: "Synonyms", q: "Fill in the blank with the closest synonym of 'CANDID': Clients appreciate _____ feedback during sprint reviews.", opts: ["frank", "evasive", "deceptive", "hesitant"], ans: "frank" },
         { cat: "Synonyms", q: "Fill in the blank with the closest synonym of 'RESILIENT': Cloud systems must be _____ against sudden traffic spikes.", opts: ["robust", "brittle", "vulnerable", "sluggish"], ans: "robust" },
 
-        // Antonyms
         { cat: "Antonyms", q: "Fill in the blank with the exact antonym of 'TRANSPARENT': Legacy billing rules were overly _____ to end users.", opts: ["opaque", "clear", "obvious", "lucid"], ans: "opaque" },
         { cat: "Antonyms", q: "Fill in the blank with the exact antonym of 'ACCELERATE': Unresolved dependencies can _____ project delivery.", opts: ["impede", "expedite", "propel", "hasten"], ans: "impede" },
         { cat: "Antonyms", q: "Fill in the blank with the exact antonym of 'CONCISE': The executive summary should be brief rather than _____.", opts: ["verbose", "succinct", "compact", "terse"], ans: "verbose" },
@@ -1144,11 +1165,18 @@
           headerBadge.className = "hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
         }
 
-        const [attRes, memRes] = await Promise.all([
+        const [portalRes, attRes, memRes] = await Promise.all([
+          fetch("/api/portal-data").catch(() => null),
           fetch("/api/attempts").catch(() => null),
           fetch("/api/members").catch(() => null)
         ]);
 
+        if (portalRes && portalRes.ok) {
+          const pData = await portalRes.json();
+          if (Array.isArray(pData.attempts)) {
+            localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(pData.attempts));
+          }
+        }
         if (attRes && attRes.ok) {
           const data = await attRes.json();
           const list = Array.isArray(data) ? data : data.attempts;
@@ -1350,13 +1378,20 @@
     }
 
     /* =========================================================================
-       4. NAVIGATION & MANDATORY PRE-FLIGHT HARDWARE GATES
+       4. NAVIGATION, SPA HISTORY GUARD (BROWSER BACK BUTTON) & HARDWARE GATES
        ========================================================================= */
-    function navigateTab(tabId) {
+    let currentPortalTab = "dashboard";
+    let isHandlingPopState = false;
+    let pendingBackTargetTab = "dashboard";
+
+    function navigateTab(tabId, skipHistoryPush = false) {
       if (examState.active && tabId !== "exam") {
-        showToast("Complete or submit your active test before leaving the exam screen.");
+        pendingBackTargetTab = tabId;
+        document.getElementById("exitExamConfirmModal").classList.remove("hidden");
         return;
       }
+
+      currentPortalTab = tabId;
 
       ["dashboard", "practice", "history", "admin", "exam", "report"].forEach(id => {
         const sec = document.getElementById(`view-${id}`);
@@ -1376,8 +1411,74 @@
         }
       });
 
+      if (!skipHistoryPush && !isHandlingPopState) {
+        try {
+          window.history.pushState({ portalView: tabId }, "", `#${tabId}`);
+        } catch (e) {}
+      }
+
       if (tabId === "history") renderHistoryLeaderboard();
       if (tabId === "admin") renderAdminConsole();
+    }
+
+    function cancelExamExit() {
+      document.getElementById("exitExamConfirmModal").classList.add("hidden");
+      try {
+        window.history.pushState({ portalView: "exam" }, "", "#exam");
+      } catch (e) {}
+    }
+
+    function confirmExamExitToDashboard() {
+      document.getElementById("exitExamConfirmModal").classList.add("hidden");
+      clearInterval(examState.tickTimer);
+      stopVoiceCapture();
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      examState.active = false;
+      const dest = pendingBackTargetTab === "exam" ? "dashboard" : (pendingBackTargetTab || "dashboard");
+      navigateTab(dest);
+      showToast("Assessment stopped. Returned to Dashboard.");
+    }
+
+    function initSpaBrowserBackGuard() {
+      try {
+        window.history.replaceState({ portalView: "dashboard", rootGuard: true }, "", "#dashboard");
+        window.history.pushState({ portalView: "dashboard" }, "", "#dashboard");
+      } catch (e) {}
+
+      window.addEventListener("popstate", event => {
+        // 1. If an active exam is running, show confirmation modal and keep user on site
+        if (examState.active) {
+          pendingBackTargetTab = (event.state && event.state.portalView && event.state.portalView !== "exam")
+            ? event.state.portalView
+            : "dashboard";
+          document.getElementById("exitExamConfirmModal").classList.remove("hidden");
+          try {
+            window.history.pushState({ portalView: "exam" }, "", "#exam");
+          } catch (e) {}
+          return;
+        }
+
+        // 2. Navigate internally to previous portal view or Dashboard without leaving the website
+        const targetView = (event.state && event.state.portalView) || "dashboard";
+        isHandlingPopState = true;
+        navigateTab(targetView, true);
+        isHandlingPopState = false;
+
+        // Always maintain a forward buffer entry so subsequent Back presses stay inside the portal
+        try {
+          window.history.pushState({ portalView: targetView }, "", `#${targetView}`);
+        } catch (e) {}
+      });
+
+      // Warn if user attempts to close tab or reload page during an active assessment
+      window.addEventListener("beforeunload", event => {
+        if (examState.active) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
     }
 
     function onCandidateFieldInput() {
@@ -1459,7 +1560,6 @@
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           micOk = true;
 
-          // Brief live level meter visualization
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {
             const ctx = new AudioCtx();
@@ -1862,7 +1962,7 @@
           utter.onend = done;
           utter.onerror = done;
           window.speechSynthesis.speak(utter);
-          setTimeout(done, 8000); // Safety fallback if browser TTS stalls
+          setTimeout(done, 8000);
         } catch (e) {
           setTimeout(beginRepeatSpeakWindow, 2500);
         }
@@ -2118,7 +2218,7 @@
             utter.onend = onComplete;
             utter.onerror = onComplete;
             window.speechSynthesis.speak(utter);
-            setTimeout(onComplete, 26000); // Safety ceiling
+            setTimeout(onComplete, 26000);
           } catch (e) {
             setTimeout(revealStoryMcq, 4000);
           }
@@ -2563,6 +2663,8 @@
        8. INITIALIZATION
        ========================================================================= */
     window.addEventListener("DOMContentLoaded", async () => {
+      initSpaBrowserBackGuard();
+
       try {
         const savedCand = localStorage.getItem(STORAGE_KEYS.CANDIDATE);
         if (savedCand) {
