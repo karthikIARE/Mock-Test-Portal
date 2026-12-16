@@ -1,16 +1,16 @@
 {
-  "name": "cognizant-communication-portal",
-  "version": "1.0.0",
-  "description": "Full-stack online mock assessment portal for Cognizant Communication Assessment",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  }
+"name": "cognizant-communication-portal",
+"version": "1.0.0",
+"description": "Full-stack mock assessment portal for Cognizant Communication Assessment",
+"main": "server.js",
+"scripts": {
+"start": "node server.js"
+},
+"dependencies": {
+"cors": "^2.8.5",
+"express": "^4.21.2"
+},
+"engines": {
+"node": ">=18.0.0"
+}
 }
