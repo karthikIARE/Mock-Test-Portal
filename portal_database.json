@@ -1,36 +1,36 @@
 {
-  "allowedMembers": [
-    {
-      "rollId": "23951A0206",
-      "name": "K Karthik",
-      "passcode": "206",
-      "active": true
-    },
-    {
-      "rollId": "23951A0221",
-      "name": "Sai teja",
-      "passcode": "221",
-      "active": true
-    },
-    {
-      "rollId": "23951A0225",
-      "name": "Tapasi Maity",
-      "passcode": "225",
-      "active": true
-    }
-  ],
-  "attempts": [],
-  "customQuestions": {
-    "secA_read": [],
-    "secA_repeat": [],
-    "secB": [],
-    "secC": {
-      "sva": [],
-      "tenses": [],
-      "articles": [],
-      "prepositions": [],
-      "voice": [],
-      "correction": []
-    }
-  }
+"allowedMembers": [
+{
+"rollId": "23951A0206",
+"name": "K Karthik",
+"passcode": "206",
+"active": true
+},
+{
+"rollId": "23951A0221",
+"name": "Sai teja",
+"passcode": "221",
+"active": true
+},
+{
+"rollId": "23951A0225",
+"name": "Tapasi Maity",
+"passcode": "225",
+"active": true
+}
+],
+"attempts": [],
+"customQuestions": {
+"secA_read": [],
+"secA_repeat": [],
+"secB": [],
+"secC": {
+"sva": [],
+"tenses": [],
+"articles": [],
+"prepositions": [],
+"voice": [],
+"correction": []
+}
+}
 }
