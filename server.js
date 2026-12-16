@@ -12,7 +12,6 @@ app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(__dirname));
 
-// Exclusive Approved Candidate Whitelist
 const DEFAULT_DB = {
   allowedMembers: [
     { rollId: '23951A0206', name: 'K Karthik', passcode: '206', active: true },
@@ -95,7 +94,7 @@ app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   res.status(401).json({ ok: false, success: false, error: 'Access Denied: Invalid Admin Master PIN.' });
 });
 
-// Portal Bootstrap Data (Leaderboard, Custom Questions, Sanitized Members)
+// Portal Bootstrap Data
 app.get('/api/portal-data', (req, res) => {
   const db = readDB();
   res.json({
@@ -106,7 +105,7 @@ app.get('/api/portal-data', (req, res) => {
   });
 });
 
-// Admin: Get Full Whitelist (including passcodes)
+// Admin: Get Full Whitelist
 app.post('/api/admin/members', (req, res) => {
   const { pin } = req.body || {};
   if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
