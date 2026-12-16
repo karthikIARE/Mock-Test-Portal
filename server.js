@@ -154,6 +154,18 @@ app.post('/api/admin/members/remove', (req, res) => {
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
+// Admin: Clear Attempt History
+app.post('/api/admin/attempts/clear', (req, res) => {
+  const { pin } = req.body || {};
+  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  const db = readDB();
+  db.attempts = [];
+  writeDB(db);
+  res.json({ ok: true, attempts: [] });
+});
+
 // Save Submitted Assessment Attempt
 app.post('/api/attempts', (req, res) => {
   const attempt = req.body;
