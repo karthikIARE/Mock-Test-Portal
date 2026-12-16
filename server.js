@@ -8,8 +8,12 @@ const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, 'portal_database.json');
 const ADMIN_PIN = String(process.env.ADMIN_PIN || 'ADMIN2026').trim().toUpperCase();
 
+// Optional Cloud Persistence Environment Variables (Survives Render Free-Tier Restarts)
+const JSONBIN_BIN_ID = (process.env.JSONBIN_BIN_ID || '').trim();
+const JSONBIN_API_KEY = (process.env.JSONBIN_API_KEY || '').trim();
+
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use(express.static(__dirname));
 
 const DEFAULT_DB = {
@@ -34,36 +38,105 @@ const DEFAULT_DB = {
   }
 };
 
-function readDB() {
+let memoryDB = null;
+
+function normalizeDB(parsed) {
+  return {
+    allowedMembers: Array.isArray(parsed?.allowedMembers) && parsed.allowedMembers.length > 0
+      ? parsed.allowedMembers
+      : JSON.parse(JSON.stringify(DEFAULT_DB.allowedMembers)),
+    attempts: Array.isArray(parsed?.attempts) ? parsed.attempts : [],
+    customQuestions: {
+      secA_read: Array.isArray(parsed?.customQuestions?.secA_read) ? parsed.customQuestions.secA_read : [],
+      secA_repeat: Array.isArray(parsed?.customQuestions?.secA_repeat) ? parsed.customQuestions.secA_repeat : [],
+      secB: Array.isArray(parsed?.customQuestions?.secB) ? parsed.customQuestions.secB : [],
+      secC: {
+        sva: Array.isArray(parsed?.customQuestions?.secC?.sva) ? parsed.customQuestions.secC.sva : [],
+        tenses: Array.isArray(parsed?.customQuestions?.secC?.tenses) ? parsed.customQuestions.secC.tenses : [],
+        articles: Array.isArray(parsed?.customQuestions?.secC?.articles) ? parsed.customQuestions.secC.articles : [],
+        prepositions: Array.isArray(parsed?.customQuestions?.secC?.prepositions) ? parsed.customQuestions.secC.prepositions : [],
+        voice: Array.isArray(parsed?.customQuestions?.secC?.voice) ? parsed.customQuestions.secC.voice : [],
+        correction: Array.isArray(parsed?.customQuestions?.secC?.correction) ? parsed.customQuestions.secC.correction : []
+      }
+    }
+  };
+}
+
+async function initCloudOrLocalDB() {
+  if (JSONBIN_BIN_ID && JSONBIN_API_KEY) {
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+        headers: { 'X-Master-Key': JSONBIN_API_KEY }
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        memoryDB = normalizeDB(payload.record);
+        fs.writeFileSync(DB_FILE, JSON.stringify(memoryDB, null, 2), 'utf8');
+        console.log('Cloud DB Synced (JSONBin.io)');
+        return;
+      }
+    } catch (err) {
+      console.error('Cloud DB fetch fallback to local disk:', err.message);
+    }
+  }
+
   try {
     if (!fs.existsSync(DB_FILE)) {
-      fs.writeFileSync(DB_FILE, JSON.stringify(DEFAULT_DB, null, 2), 'utf8');
-      return JSON.parse(JSON.stringify(DEFAULT_DB));
+      memoryDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+      fs.writeFileSync(DB_FILE, JSON.stringify(memoryDB, null, 2), 'utf8');
+    } else {
+      const raw = fs.readFileSync(DB_FILE, 'utf8');
+      memoryDB = normalizeDB(JSON.parse(raw));
+    }
+  } catch (err) {
+    memoryDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+  }
+}
+
+function readDB() {
+  if (memoryDB) return memoryDB;
+  try {
+    if (!fs.existsSync(DB_FILE)) {
+      memoryDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+      fs.writeFileSync(DB_FILE, JSON.stringify(memoryDB, null, 2), 'utf8');
+      return memoryDB;
     }
     const raw = fs.readFileSync(DB_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
-    return {
-      allowedMembers: Array.isArray(parsed.allowedMembers) ? parsed.allowedMembers : DEFAULT_DB.allowedMembers,
-      attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-      customQuestions: parsed.customQuestions || DEFAULT_DB.customQuestions
-    };
+    memoryDB = normalizeDB(JSON.parse(raw));
+    return memoryDB;
   } catch (err) {
-    console.error('Database read error:', err);
     return JSON.parse(JSON.stringify(DEFAULT_DB));
   }
 }
 
 function writeDB(data) {
+  memoryDB = normalizeDB(data);
   try {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
+    fs.writeFileSync(DB_FILE, JSON.stringify(memoryDB, null, 2), 'utf8');
   } catch (err) {
-    console.error('Database write error:', err);
+    console.error('Local DB write error:', err);
+  }
+
+  if (JSONBIN_BIN_ID && JSONBIN_API_KEY) {
+    fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JSONBIN_API_KEY
+      },
+      body: JSON.stringify(memoryDB)
+    }).catch(err => console.error('Cloud DB sync error:', err.message));
   }
 }
 
 // Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, status: 'online', timestamp: new Date().toISOString() });
+  res.json({
+    ok: true,
+    status: 'online',
+    persistence: JSONBIN_BIN_ID && JSONBIN_API_KEY ? 'cloud-jsonbin' : 'local-json',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Candidate Login Verification
@@ -115,7 +188,7 @@ app.post('/api/admin/members', (req, res) => {
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
-// Admin: Add or Update Authorized Member
+// Admin: Add or Update Single Authorized Member
 app.post('/api/admin/members/add', (req, res) => {
   const { pin, name, rollId, passcode } = req.body || {};
   if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
@@ -138,6 +211,32 @@ app.post('/api/admin/members/add', (req, res) => {
 
   writeDB(db);
   res.json({ ok: true, allowedMembers: db.allowedMembers });
+});
+
+// Admin: Bulk CSV Member Import
+app.post('/api/admin/members/bulk', (req, res) => {
+  const { pin, members } = req.body || {};
+  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  if (!Array.isArray(members) || members.length === 0) {
+    return res.status(400).json({ ok: false, error: 'No valid members provided.' });
+  }
+  const db = readDB();
+  let importedCount = 0;
+  members.forEach(entry => {
+    const r = String(entry.rollId || '').trim().toUpperCase();
+    const n = String(entry.name || '').trim();
+    const p = String(entry.passcode || '').trim();
+    if (!r || !n || !p) return;
+    const obj = { rollId: r, name: n, passcode: p, active: true };
+    const idx = db.allowedMembers.findIndex(m => m.rollId.toUpperCase() === r);
+    if (idx >= 0) db.allowedMembers[idx] = obj;
+    else db.allowedMembers.push(obj);
+    importedCount++;
+  });
+  writeDB(db);
+  res.json({ ok: true, importedCount, allowedMembers: db.allowedMembers });
 });
 
 // Admin: Remove Authorized Member
@@ -166,7 +265,7 @@ app.post('/api/admin/attempts/clear', (req, res) => {
   res.json({ ok: true, attempts: [] });
 });
 
-// Save Submitted Assessment Attempt
+// Save Submitted Assessment Attempt (Includes Archived Speaking Audio Clips & Transcripts)
 app.post('/api/attempts', (req, res) => {
   const attempt = req.body;
   if (!attempt || !attempt.rollId) {
@@ -174,10 +273,11 @@ app.post('/api/attempts', (req, res) => {
   }
   const db = readDB();
   db.attempts.unshift({
+    id: `ATT_${Date.now()}`,
     ...attempt,
     serverTimestamp: new Date().toISOString()
   });
-  db.attempts = db.attempts.slice(0, 200);
+  db.attempts = db.attempts.slice(0, 150);
   writeDB(db);
   res.json({ ok: true, attempts: db.attempts });
 });
@@ -209,8 +309,10 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log('=========================================================');
-  console.log(`Cognizant Communication Assessment Server Running on ${PORT}`);
-  console.log('=========================================================');
+initCloudOrLocalDB().then(() => {
+  app.listen(PORT, () => {
+    console.log('=========================================================');
+    console.log(`Cognizant Communication Assessment Server Running on ${PORT}`);
+    console.log('=========================================================');
+  });
 });
