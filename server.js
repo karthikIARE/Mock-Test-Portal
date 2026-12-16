@@ -19,7 +19,19 @@ const DEFAULT_DB = {
     { rollId: '23951A0225', name: 'Tapasi Maity', passcode: '225', active: true }
   ],
   attempts: [],
-  customQuestions: []
+  customQuestions: {
+    secA_read: [],
+    secA_repeat: [],
+    secB: [],
+    secC: {
+      sva: [],
+      tenses: [],
+      articles: [],
+      prepositions: [],
+      voice: [],
+      correction: []
+    }
+  }
 };
 
 function readDB() {
@@ -33,7 +45,7 @@ function readDB() {
     return {
       allowedMembers: Array.isArray(parsed.allowedMembers) ? parsed.allowedMembers : DEFAULT_DB.allowedMembers,
       attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-      customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : []
+      customQuestions: parsed.customQuestions || DEFAULT_DB.customQuestions
     };
   } catch (err) {
     console.error('Database read error:', err);
@@ -54,7 +66,7 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, status: 'online', timestamp: new Date().toISOString() });
 });
 
-// Member Login Verification (Supports both route conventions)
+// Member Login Verification
 app.post(['/api/login', '/api/auth/member'], (req, res) => {
   const { rollId, passcode } = req.body || {};
   if (!rollId || !passcode) {
@@ -73,7 +85,7 @@ app.post(['/api/login', '/api/auth/member'], (req, res) => {
   res.json({ ok: true, success: true, user: session, session });
 });
 
-// Admin Master PIN Verification (Supports both route conventions)
+// Admin Master PIN Verification
 app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   const { pin } = req.body || {};
   if (String(pin || '').trim().toUpperCase() === ADMIN_PIN) {
@@ -188,16 +200,33 @@ app.post(['/api/questions/custom', '/api/admin/questions'], (req, res) => {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   const db = readDB();
-  const record = payload.item ? { ...payload.item, sec: payload.section } : payload;
-  if (!record.prompt) {
+  if (payload.section && payload.item) {
+    if (payload.section === 'secA_read') db.customQuestions.secA_read.push(payload.item);
+    else if (payload.section === 'secA_repeat') db.customQuestions.secA_repeat.push(payload.item);
+    else if (payload.section === 'secB') db.customQuestions.secB.push(payload.item);
+    else if (payload.section === 'secC' && payload.subCategory && db.customQuestions.secC[payload.subCategory]) {
+      db.customQuestions.secC[payload.subCategory].push(payload.item);
+    }
+  } else if (payload.prompt) {
+    const sec = payload.sec || 'A_read';
+    if (sec === 'A_read') db.customQuestions.secA_read.push(payload.prompt);
+    else if (sec === 'A_repeat') db.customQuestions.secA_repeat.push(payload.prompt);
+    else if (sec === 'B_speak') db.customQuestions.secB.push(payload.prompt);
+    else if (sec === 'C_mcq') {
+      db.customQuestions.secC.correction.push({
+        q: payload.prompt,
+        options: payload.options || [],
+        answer: payload.answer || ''
+      });
+    }
+  } else {
     return res.status(400).json({ ok: false, error: 'Question prompt is required.' });
   }
-  db.customQuestions.unshift(record);
   writeDB(db);
   res.json({ ok: true, customQuestions: db.customQuestions });
 });
 
-// SPA / Front-end Fallback (Compatible with Express v4 & v5)
+// Front-End Fallback
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -205,6 +234,5 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log('=========================================================');
   console.log(`Cognizant Communication Assessment Server Running on ${PORT}`);
-  console.log(`Default Admin PIN: ${ADMIN_PIN}`);
   console.log('=========================================================');
 });
