@@ -63,11 +63,11 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Cognizant Communication Assessment API Running' });
 });
 
-// Member Login Verification
-app.post('/api/login', (req, res) => {
+// Member Login Verification (supports both /api/login and /api/auth/member)
+app.post(['/api/login', '/api/auth/member'], (req, res) => {
   const { rollId, passcode } = req.body || {};
   if (!rollId || !passcode) {
-    return res.status(400).json({ ok: false, error: 'Roll ID and Access Passcode are required.' });
+    return res.status(400).json({ ok: false, success: false, error: 'Roll ID and Access Passcode are required.' });
   }
   const db = readDB();
   const member = db.allowedMembers.find(
@@ -76,23 +76,25 @@ app.post('/api/login', (req, res) => {
          m.active !== false
   );
   if (!member) {
-    return res.status(401).json({ ok: false, error: 'Access Denied: Invalid Roll ID or Passcode.' });
+    return res.status(401).json({ ok: false, success: false, error: 'Access Denied: Invalid Roll ID or Passcode.' });
   }
+  const userObj = { rollId: member.rollId, name: member.name };
   res.json({
     ok: true,
-    user: { rollId: member.rollId, name: member.name }
+    success: true,
+    user: userObj,
+    session: { role: 'member', ...userObj }
   });
 });
 
-// Admin PIN Verification
-app.post('/api/admin/verify', (req, res) => {
+// Admin PIN Verification (supports both /api/admin/verify and /api/auth/admin)
+app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   const { pin } = req.body || {};
-  if (String(pin || '').trim() === ADMIN_PIN) {
-    return res.json({ ok: true });
+  if (String(pin || '').trim().toUpperCase() === ADMIN_PIN.toUpperCase()) {
+    return res.json({ ok: true, success: true });
   }
-  res.status(401).json({ ok: false, error: 'Invalid Admin Master PIN.' });
+  res.status(401).json({ ok: false, success: false, error: 'Invalid Admin Master PIN.' });
 });
-
 // Get Portal Data (Leaderboard, Custom Questions, Members)
 app.get('/api/portal-data', (req, res) => {
   const db = readDB();
