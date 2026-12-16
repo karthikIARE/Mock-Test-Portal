@@ -14,9 +14,9 @@ app.use(express.static(__dirname));
 
 const DEFAULT_DB = {
   allowedMembers: [
-    { rollId: '21951A0501', name: 'Karthik Kondoju', passcode: 'CTS101', active: true },
-    { rollId: '21951A0502', name: 'Ananya Sharma', passcode: 'CTS102', active: true },
-    { rollId: '21951A0503', name: 'Rahul Verma', passcode: 'CTS103', active: true }
+    { rollId: '23951A0206', name: 'K Karthik', passcode: '206', active: true },
+    { rollId: '23951A0221', name: 'Sai teja', passcode: '221', active: true },
+    { rollId: '23951A0225', name: 'Tapasi Maity', passcode: '225', active: true }
   ],
   attempts: [],
   customQuestions: []
