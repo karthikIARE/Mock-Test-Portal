@@ -12,6 +12,7 @@ app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(__dirname));
 
+// Exclusive Approved Candidate Whitelist
 const DEFAULT_DB = {
   allowedMembers: [
     { rollId: '23951A0206', name: 'K Karthik', passcode: '206', active: true },
@@ -34,26 +35,6 @@ const DEFAULT_DB = {
   }
 };
 
-function normalizeCustomQuestions(rawCustom) {
-  const base = JSON.parse(JSON.stringify(DEFAULT_DB.customQuestions));
-  if (!rawCustom || typeof rawCustom !== 'object' || Array.isArray(rawCustom)) {
-    return base;
-  }
-  return {
-    secA_read: Array.isArray(rawCustom.secA_read) ? rawCustom.secA_read : [],
-    secA_repeat: Array.isArray(rawCustom.secA_repeat) ? rawCustom.secA_repeat : [],
-    secB: Array.isArray(rawCustom.secB) ? rawCustom.secB : [],
-    secC: {
-      sva: Array.isArray(rawCustom.secC?.sva) ? rawCustom.secC.sva : [],
-      tenses: Array.isArray(rawCustom.secC?.tenses) ? rawCustom.secC.tenses : [],
-      articles: Array.isArray(rawCustom.secC?.articles) ? rawCustom.secC.articles : [],
-      prepositions: Array.isArray(rawCustom.secC?.prepositions) ? rawCustom.secC.prepositions : [],
-      voice: Array.isArray(rawCustom.secC?.voice) ? rawCustom.secC.voice : [],
-      correction: Array.isArray(rawCustom.secC?.correction) ? rawCustom.secC.correction : []
-    }
-  };
-}
-
 function readDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
@@ -65,7 +46,7 @@ function readDB() {
     return {
       allowedMembers: Array.isArray(parsed.allowedMembers) ? parsed.allowedMembers : DEFAULT_DB.allowedMembers,
       attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-      customQuestions: normalizeCustomQuestions(parsed.customQuestions)
+      customQuestions: parsed.customQuestions || DEFAULT_DB.customQuestions
     };
   } catch (err) {
     console.error('Database read error:', err);
@@ -86,7 +67,7 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, status: 'online', timestamp: new Date().toISOString() });
 });
 
-// Member Login Verification (Supports /api/login and /api/auth/member)
+// Candidate Login Verification
 app.post(['/api/login', '/api/auth/member'], (req, res) => {
   const { rollId, passcode } = req.body || {};
   if (!rollId || !passcode) {
@@ -105,16 +86,16 @@ app.post(['/api/login', '/api/auth/member'], (req, res) => {
   res.json({ ok: true, success: true, user: session, session });
 });
 
-// Admin Master PIN Verification (Supports /api/admin/verify and /api/auth/admin)
+// Admin Master PIN Verification
 app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   const { pin } = req.body || {};
   if (String(pin || '').trim().toUpperCase() === ADMIN_PIN) {
     return res.json({ ok: true, success: true });
   }
-  res.status(401).json({ ok: false, success: false, error: 'Invalid Admin Master PIN.' });
+  res.status(401).json({ ok: false, success: false, error: 'Access Denied: Invalid Admin Master PIN.' });
 });
 
-// Portal Bootstrap Data
+// Portal Bootstrap Data (Leaderboard, Custom Questions, Sanitized Members)
 app.get('/api/portal-data', (req, res) => {
   const db = readDB();
   res.json({
@@ -125,12 +106,7 @@ app.get('/api/portal-data', (req, res) => {
   });
 });
 
-// Get Whitelist Members
-app.get('/api/members', (req, res) => {
-  const db = readDB();
-  res.json({ ok: true, members: db.allowedMembers });
-});
-
+// Admin: Get Full Whitelist (including passcodes)
 app.post('/api/admin/members', (req, res) => {
   const { pin } = req.body || {};
   if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
@@ -140,10 +116,10 @@ app.post('/api/admin/members', (req, res) => {
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
-// Add or Update Authorized Member
-app.post(['/api/members', '/api/admin/members/add'], (req, res) => {
+// Admin: Add or Update Authorized Member
+app.post('/api/admin/members/add', (req, res) => {
   const { pin, name, rollId, passcode } = req.body || {};
-  if (pin !== undefined && String(pin).trim().toUpperCase() !== ADMIN_PIN) {
+  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   if (!name || !rollId || !passcode) {
@@ -159,21 +135,13 @@ app.post(['/api/members', '/api/admin/members/add'], (req, res) => {
   };
   const idx = db.allowedMembers.findIndex(m => m.rollId.toUpperCase() === normalizedId);
   if (idx >= 0) db.allowedMembers[idx] = memberObj;
-  else db.allowedMembers.unshift(memberObj);
+  else db.allowedMembers.push(memberObj);
 
   writeDB(db);
-  res.json({ ok: true, members: db.allowedMembers, allowedMembers: db.allowedMembers });
+  res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
-// Remove Authorized Member
-app.delete('/api/members/:rollId', (req, res) => {
-  const rollId = String(req.params.rollId || '').trim().toUpperCase();
-  const db = readDB();
-  db.allowedMembers = db.allowedMembers.filter(m => m.rollId.toUpperCase() !== rollId);
-  writeDB(db);
-  res.json({ ok: true, members: db.allowedMembers, allowedMembers: db.allowedMembers });
-});
-
+// Admin: Remove Authorized Member
 app.post('/api/admin/members/remove', (req, res) => {
   const { pin, rollId } = req.body || {};
   if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
@@ -187,16 +155,11 @@ app.post('/api/admin/members/remove', (req, res) => {
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
-// Attempts / Leaderboard
-app.get('/api/attempts', (req, res) => {
-  const db = readDB();
-  res.json({ ok: true, attempts: db.attempts });
-});
-
+// Save Submitted Assessment Attempt
 app.post('/api/attempts', (req, res) => {
   const attempt = req.body;
-  if (!attempt || !attempt.candidate) {
-    return res.status(400).json({ ok: false, error: 'Invalid attempt record.' });
+  if (!attempt || !attempt.rollId) {
+    return res.status(400).json({ ok: false, error: 'Invalid attempt payload.' });
   }
   const db = readDB();
   db.attempts.unshift({
@@ -208,43 +171,29 @@ app.post('/api/attempts', (req, res) => {
   res.json({ ok: true, attempts: db.attempts });
 });
 
-// Custom Questions
-app.get('/api/questions/custom', (req, res) => {
-  const db = readDB();
-  res.json({ ok: true, customQuestions: db.customQuestions });
-});
-
-app.post(['/api/questions/custom', '/api/admin/questions'], (req, res) => {
-  const payload = req.body || {};
-  if (payload.pin !== undefined && String(payload.pin).trim().toUpperCase() !== ADMIN_PIN) {
+// Admin: Add Custom Question
+app.post('/api/admin/questions', (req, res) => {
+  const { pin, section, subCategory, item } = req.body || {};
+  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   const db = readDB();
-  const section = payload.section || payload.sec;
-  const subCategory = payload.subCategory || 'correction';
-  const item = payload.item || payload;
-
-  if (!item || !item.prompt) {
-    return res.status(400).json({ ok: false, error: 'Question prompt is required.' });
-  }
-
-  if (section === 'secA_read' || section === 'A_read') {
-    db.customQuestions.secA_read.unshift(item.prompt);
-  } else if (section === 'secA_repeat' || section === 'A_repeat') {
-    db.customQuestions.secA_repeat.unshift(item.prompt);
-  } else if (section === 'secB' || section === 'B_speak') {
-    db.customQuestions.secB.unshift(item.prompt);
-  } else if ((section === 'secC' || section === 'C_mcq') && db.customQuestions.secC[subCategory]) {
-    db.customQuestions.secC[subCategory].unshift(item);
+  if (section === 'secA_read') {
+    db.customQuestions.secA_read.push(item);
+  } else if (section === 'secA_repeat') {
+    db.customQuestions.secA_repeat.push(item);
+  } else if (section === 'secB') {
+    db.customQuestions.secB.push(item);
+  } else if (section === 'secC' && subCategory && db.customQuestions.secC[subCategory]) {
+    db.customQuestions.secC[subCategory].push(item);
   } else {
     return res.status(400).json({ ok: false, error: 'Invalid question section.' });
   }
-
   writeDB(db);
   res.json({ ok: true, customQuestions: db.customQuestions });
 });
 
-// Front-end Fallback (Express v4 & v5 compatible)
+// Front-end Fallback (Express v4 & v5 Compatible)
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
