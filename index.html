@@ -2016,7 +2016,6 @@
         mr.start();
         examState.mediaRecorder = mr;
       } catch (e) {
-        // Fallback metadata entry if sandbox iframe blocks audio stream
         examState.recordings[itemId] = { url: null, durationSec: 5 };
       }
     }
@@ -2072,10 +2071,13 @@
       document.getElementById("objCategoryBadge").textContent = `Grammar & Vocabulary • ${item.categoryLabel} (35s)`;
       document.getElementById("objPromptText").textContent = `Q${idx + 1}. ${item.question}`;
 
-      renderMcqOptions(item.options, examState.secCAnswers[idx], selectedOpt => {
-        examState.secCAnswers[idx] = selectedOpt;
-        renderMcqOptions(item.options, selectedOpt, arguments.callee);
-      });
+      const renderCOpts = () => {
+        renderMcqOptions(item.options, examState.secCAnswers[idx], selectedOpt => {
+          examState.secCAnswers[idx] = selectedOpt;
+          renderCOpts();
+        });
+      };
+      renderCOpts();
 
       document.getElementById("objPrevBtn").disabled = idx === 0;
       document.getElementById("objNextBtn").textContent =
