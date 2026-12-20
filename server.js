@@ -42,7 +42,7 @@ let memoryDB = null;
 
 function normalizeDB(parsed) {
   return {
-    allowedMembers: Array.isArray(parsed?.allowedMembers) && parsed.allowedMembers.length > 0
+    allowedMembers: Array.isArray(parsed?.allowedMembers)
       ? parsed.allowedMembers
       : JSON.parse(JSON.stringify(DEFAULT_DB.allowedMembers)),
     attempts: Array.isArray(parsed?.attempts) ? parsed.attempts : [],
@@ -158,6 +158,18 @@ app.post(['/api/login', '/api/auth/member'], (req, res) => {
   res.json({ ok: true, success: true, user: session, session });
 });
 
+// Strict Admin-Only Middleware for Database Mutations
+function requireAdmin(req, res, next) {
+  const providedPin = String(req.body?.pin || req.headers['x-admin-pin'] || '').trim().toUpperCase();
+  if (!providedPin || providedPin !== ADMIN_PIN) {
+    return res.status(403).json({
+      ok: false,
+      error: 'Forbidden: Only an authorized Admin can modify the database.'
+    });
+  }
+  next();
+}
+
 // Admin Master PIN Verification
 app.post(['/api/admin/verify', '/api/auth/admin'], (req, res) => {
   const { pin } = req.body || {};
@@ -179,21 +191,14 @@ app.get('/api/portal-data', (req, res) => {
 });
 
 // Admin: Get Full Whitelist
-app.post('/api/admin/members', (req, res) => {
-  const { pin } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/members', requireAdmin, (req, res) => {
   const db = readDB();
   res.json({ ok: true, allowedMembers: db.allowedMembers });
 });
 
 // Admin: Add or Update Single Authorized Member
-app.post('/api/admin/members/add', (req, res) => {
-  const { pin, name, rollId, passcode } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/members/add', requireAdmin, (req, res) => {
+  const { name, rollId, passcode } = req.body || {};
   if (!name || !rollId || !passcode) {
     return res.status(400).json({ ok: false, error: 'Name, Roll ID, and Passcode are required.' });
   }
@@ -214,11 +219,8 @@ app.post('/api/admin/members/add', (req, res) => {
 });
 
 // Admin: Bulk CSV Member Import
-app.post('/api/admin/members/bulk', (req, res) => {
-  const { pin, members } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/members/bulk', requireAdmin, (req, res) => {
+  const { members } = req.body || {};
   if (!Array.isArray(members) || members.length === 0) {
     return res.status(400).json({ ok: false, error: 'No valid members provided.' });
   }
@@ -240,11 +242,8 @@ app.post('/api/admin/members/bulk', (req, res) => {
 });
 
 // Admin: Remove Authorized Member
-app.post('/api/admin/members/remove', (req, res) => {
-  const { pin, rollId } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/members/remove', requireAdmin, (req, res) => {
+  const { rollId } = req.body || {};
   const db = readDB();
   db.allowedMembers = db.allowedMembers.filter(
     m => m.rollId.toUpperCase() !== String(rollId || '').trim().toUpperCase()
@@ -254,11 +253,7 @@ app.post('/api/admin/members/remove', (req, res) => {
 });
 
 // Admin: Clear Attempt History
-app.post('/api/admin/attempts/clear', (req, res) => {
-  const { pin } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/attempts/clear', requireAdmin, (req, res) => {
   const db = readDB();
   db.attempts = [];
   writeDB(db);
@@ -283,11 +278,8 @@ app.post('/api/attempts', (req, res) => {
 });
 
 // Admin: Add Custom Question
-app.post('/api/admin/questions', (req, res) => {
-  const { pin, section, subCategory, item } = req.body || {};
-  if (String(pin || '').trim().toUpperCase() !== ADMIN_PIN) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
-  }
+app.post('/api/admin/questions', requireAdmin, (req, res) => {
+  const { section, subCategory, item } = req.body || {};
   const db = readDB();
   if (section === 'secA_read') {
     db.customQuestions.secA_read.push(item);
