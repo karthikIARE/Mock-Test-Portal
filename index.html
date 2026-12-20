@@ -69,9 +69,8 @@
   <div id="authGateModal" class="fixed inset-0 z-40 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-extrabold text-xl shadow-md">C</div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cognizant Assessment Portal</h1>
-        <p class="text-xs sm:text-sm text-slate-500">Restricted Access — Authorized Candidates &amp; Coordinators Only</p>
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-extrabold text-xl shadow-md">P</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Prepzo</h1>
       </div>
 
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
@@ -120,24 +119,23 @@
   <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">C</div>
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">P</div>
         <div>
-          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Cognizant Communication Portal</div>
-          <div class="text-[11px] text-slate-500 hidden sm:block">58-Minute Full-Stack Mock Assessment Engine</div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Prepzo</div>
         </div>
       </div>
 
       <nav id="desktopNavTabs" class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-        <button type="button" data-tab="dashboard" onclick="navigateTab('dashboard')" class="portal-tab-btn px-3.5 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">
+        <button type="button" data-tab="dashboard" onclick="navigateTab('dashboard')" class="portal-tab-btn cand-only-tab px-3.5 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">
           Dashboard &amp; Exam
         </button>
-        <button type="button" data-tab="practice" onclick="navigateTab('practice')" class="portal-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+        <button type="button" data-tab="practice" onclick="navigateTab('practice')" class="portal-tab-btn cand-only-tab px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
           Practice Hub
         </button>
-        <button type="button" data-tab="history" onclick="navigateTab('history')" class="portal-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+        <button type="button" data-tab="history" onclick="navigateTab('history')" class="portal-tab-btn cand-only-tab px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
           History &amp; Leaderboard
         </button>
-        <button type="button" id="adminNavTabBtn" data-tab="admin" onclick="navigateTab('admin')" class="portal-tab-btn hidden px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+        <button type="button" data-tab="admin" onclick="navigateTab('admin')" class="portal-tab-btn admin-only-tab hidden px-3.5 py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition">
           Admin &amp; DB Console
         </button>
       </nav>
@@ -157,10 +155,10 @@
     </div>
 
     <div class="flex md:hidden border-t border-slate-100 px-2 py-1.5 gap-1 overflow-x-auto bg-slate-50 text-xs font-bold">
-      <button type="button" data-tab="dashboard" onclick="navigateTab('dashboard')" class="portal-tab-btn flex-1 py-1.5 px-2 rounded-lg bg-white text-blue-700 shadow-sm whitespace-nowrap">Dashboard</button>
-      <button type="button" data-tab="practice" onclick="navigateTab('practice')" class="portal-tab-btn flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Practice</button>
-      <button type="button" data-tab="history" onclick="navigateTab('history')" class="portal-tab-btn flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Leaderboard</button>
-      <button type="button" id="adminMobileTabBtn" data-tab="admin" onclick="navigateTab('admin')" class="portal-tab-btn hidden flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Admin DB</button>
+      <button type="button" data-tab="dashboard" onclick="navigateTab('dashboard')" class="portal-tab-btn cand-only-tab flex-1 py-1.5 px-2 rounded-lg bg-white text-blue-700 shadow-sm whitespace-nowrap">Dashboard</button>
+      <button type="button" data-tab="practice" onclick="navigateTab('practice')" class="portal-tab-btn cand-only-tab flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Practice</button>
+      <button type="button" data-tab="history" onclick="navigateTab('history')" class="portal-tab-btn cand-only-tab flex-1 py-1.5 px-2 rounded-lg text-slate-600 whitespace-nowrap">Leaderboard</button>
+      <button type="button" data-tab="admin" onclick="navigateTab('admin')" class="portal-tab-btn admin-only-tab hidden flex-1 py-1.5 px-2 rounded-lg bg-white text-indigo-700 shadow-sm whitespace-nowrap">Admin &amp; DB</button>
     </div>
   </header>
 
@@ -181,7 +179,7 @@
         </div>
         <div class="shrink-0">
           <button type="button" onclick="handleStartFullExam()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg transition">
-            Start Full 58-Min Assessment &rarr;
+            Start Assessment &rarr;
           </button>
         </div>
       </div>
@@ -258,56 +256,47 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-extrabold text-slate-900">58-Minute Section &amp; Per-Question Time Division</h3>
-            <p class="text-xs text-slate-500">Each section enforces both a section countdown and a per-question countdown timer that auto-advances on 00:00.</p>
+            <h3 class="text-lg font-extrabold text-slate-900">Assessment Blueprint &amp; Exact Timing</h3>
+            <p class="text-xs text-slate-500">4 timed sections &bull; 72 total questions &bull; 58 minutes total duration</p>
           </div>
           <span class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold">
-            Total: 72 Questions &bull; 58 Minutes
+            Total: 58 Mins &bull; 72 Questions
           </span>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-3">Section</th>
-                <th class="py-3 px-3">Module &amp; Question Distribution</th>
-                <th class="py-3 px-3">Questions</th>
-                <th class="py-3 px-3">Section Time</th>
-                <th class="py-3 px-3">Per-Question Time Allocation</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr>
-                <td class="py-3.5 px-3 font-extrabold text-blue-700">Section A</td>
-                <td class="py-3.5 px-3 font-semibold text-slate-800">Reading (13) &amp; Repeating Sentences (10)</td>
-                <td class="py-3.5 px-3 font-bold">23 Qs</td>
-                <td class="py-3.5 px-3 font-mono font-bold text-slate-900">16:00</td>
-                <td class="py-3.5 px-3 text-slate-600"><span class="font-mono font-bold text-blue-700">42s</span> / Read Aloud &bull; <span class="font-mono font-bold text-blue-700">41s</span> / Repeat Sentence</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-3 font-extrabold text-indigo-700">Section B</td>
-                <td class="py-3.5 px-3 font-semibold text-slate-800">Extempore / Topic Speaking</td>
-                <td class="py-3.5 px-3 font-bold">3 Qs</td>
-                <td class="py-3.5 px-3 font-mono font-bold text-slate-900">07:00</td>
-                <td class="py-3.5 px-3 text-slate-600"><span class="font-mono font-bold text-indigo-700">140s (2m 20s)</span> / prompt (<span class="font-bold">30s Prep</span> + <span class="font-bold">110s Speak</span>)</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-3 font-extrabold text-emerald-700">Section C</td>
-                <td class="py-3.5 px-3 font-semibold text-slate-800">Grammar &amp; Vocabulary (incl. 3 Sentence Correction MCQs)</td>
-                <td class="py-3.5 px-3 font-bold">34 Qs</td>
-                <td class="py-3.5 px-3 font-mono font-bold text-slate-900">20:00</td>
-                <td class="py-3.5 px-3 text-slate-600"><span class="font-mono font-bold text-emerald-700">35s</span> / MCQ</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-3 font-extrabold text-amber-700">Section D</td>
-                <td class="py-3.5 px-3 font-semibold text-slate-800">Listening &amp; Reading Comprehension (4 Briefings &times; 3 MCQs)</td>
-                <td class="py-3.5 px-3 font-bold">12 Qs</td>
-                <td class="py-3.5 px-3 font-mono font-bold text-slate-900">15:00</td>
-                <td class="py-3.5 px-3 text-slate-600"><span class="font-mono font-bold text-amber-700">225s (3m 45s)</span> / 3-MCQ briefing</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">SEC A</span>
+              <span class="text-xs font-extrabold text-blue-800">16:00</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">Reading &amp; Repeating</div>
+            <p class="text-xs text-slate-600">23 Questions &bull; Read Aloud (42s) &amp; Repeat Sentence (41s).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold">SEC B</span>
+              <span class="text-xs font-extrabold text-indigo-800">07:00</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">Extempore Speaking</div>
+            <p class="text-xs text-slate-600">3 Topics &bull; 30s Prep + 110s Speaking per topic.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">SEC C</span>
+              <span class="text-xs font-extrabold text-emerald-800">20:00</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">Grammar &amp; Vocabulary</div>
+            <p class="text-xs text-slate-600">34 MCQs &bull; 35s per question incl. Sentence Correction.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-extrabold">SEC D</span>
+              <span class="text-xs font-extrabold text-amber-800">15:00</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">Listening Comprehension</div>
+            <p class="text-xs text-slate-600">12 Questions &bull; 4 Audio Briefings (3 MCQs each).</p>
+          </div>
         </div>
       </div>
     </section>
@@ -316,65 +305,65 @@
     <section id="view-practice" class="hidden space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
         <h2 class="text-2xl font-extrabold text-slate-900">Section-Wise Practice Hub</h2>
-        <p class="text-xs sm:text-sm text-slate-500">Drill any single section independently with randomized questions and exact section + per-question timers.</p>
+        <p class="text-xs sm:text-sm text-slate-500">Launch focused practice drills for any individual section with its exact timer and fresh unseen questions.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">Section A &bull; 16 Mins</span>
-              <span class="text-xs font-bold text-slate-500">23 Questions</span>
-            </div>
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold">Section A &bull; 16 Mins</span>
             <h3 class="text-lg font-extrabold text-slate-900">Reading &amp; Repeating Sentences</h3>
-            <p class="text-xs text-slate-600">13 Read Aloud (42s each) + 10 Repeat Sentences (41s each).</p>
+            <p class="text-xs text-slate-600">13 Read Aloud sentences (auto-records after 5s) + 10 Audio-Only Repeat Sentences with live green/red pronunciation check.</p>
           </div>
-          <button type="button" onclick="handleStartSectionDrill('A')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
-            Start Section A Drill (16:00) &rarr;
+          <button type="button" onclick="handleStartSectionDrill('A')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">
+            Start Section A Drill &rarr;
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">Section B &bull; 7 Mins</span>
-              <span class="text-xs font-bold text-slate-500">3 Questions</span>
-            </div>
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">Section B &bull; 7 Mins</span>
             <h3 class="text-lg font-extrabold text-slate-900">Extempore / Topic Speaking</h3>
-            <p class="text-xs text-slate-600">3 prompts with 30s Prep + 110s Speak countdowns.</p>
+            <p class="text-xs text-slate-600">3 random corporate &amp; workplace speaking topics with 30s preparation and 110s speaking countdown.</p>
           </div>
-          <button type="button" onclick="handleStartSectionDrill('B')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
-            Start Section B Drill (07:00) &rarr;
+          <button type="button" onclick="handleStartSectionDrill('B')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+            Start Section B Drill &rarr;
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">Section C &bull; 20 Mins</span>
-              <span class="text-xs font-bold text-slate-500">34 Questions</span>
-            </div>
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Section C &bull; 20 Mins</span>
             <h3 class="text-lg font-extrabold text-slate-900">Grammar &amp; Vocabulary</h3>
-            <p class="text-xs text-slate-600">SVA, Tenses, Articles, Prepositions, Voice &amp; Sentence Correction MCQs (35s each).</p>
+            <p class="text-xs text-slate-600">34 MCQs covering Subject-Verb Agreement, Tenses, Articles, Prepositions, Active/Passive Voice, and Sentence Correction.</p>
           </div>
-          <button type="button" onclick="handleStartSectionDrill('C')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
-            Start Section C Drill (20:00) &rarr;
+          <button type="button" onclick="handleStartSectionDrill('C')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            Start Section C Drill &rarr;
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-extrabold">Section D &bull; 15 Mins</span>
-              <span class="text-xs font-bold text-slate-500">12 Questions</span>
-            </div>
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">Section D &bull; 15 Mins</span>
             <h3 class="text-lg font-extrabold text-slate-900">Listening &amp; Reading Comprehension</h3>
-            <p class="text-xs text-slate-600">4 audio briefings &times; 3 MCQs each (225s per briefing).</p>
+            <p class="text-xs text-slate-600">4 executive audio briefings with 3 comprehension MCQs each (12 questions total).</p>
           </div>
-          <button type="button" onclick="handleStartSectionDrill('D')" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition">
-            Start Section D Drill (15:00) &rarr;
+          <button type="button" onclick="handleStartSectionDrill('D')" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">
+            Start Section D Drill &rarr;
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PRACTICE HUB -->
+    <section id="view-practice" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+        <h2 class="text-2xl font-extrabold text-slate-900">Section-Wise Practice Hub</h2>
+        <p class="text-xs sm:text-sm text-slate-500">No practice sections are currently available.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm font-semibold text-slate-500">
+        All practice sections (A, B, C, and D) have been removed.
       </div>
     </section>
 
@@ -383,14 +372,22 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-900">History &amp; Leaderboard</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Recorded mock assessments synced across sessions.</p>
+          <p class="text-xs sm:text-sm text-slate-500">All recorded assessment and practice results in one unified leaderboard.</p>
         </div>
         <button type="button" onclick="exportHistoryAsJson()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
           &#11015; Export JSON Report
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+      <!-- Unified Leaderboard Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3 overflow-x-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Unified Leaderboard</h3>
+            <p class="text-xs text-slate-500">Best objective score and full expandable attempt history per candidate.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">All Attempts</span>
+        </div>
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500 uppercase">
@@ -398,16 +395,12 @@
               <th class="py-3 px-3">Date / Time</th>
               <th class="py-3 px-3">Candidate</th>
               <th class="py-3 px-3">Roll ID</th>
-              <th class="py-3 px-3">Mode</th>
-              <th class="py-3 px-3">Sec A (/23)</th>
-              <th class="py-3 px-3">Sec B (/3)</th>
-              <th class="py-3 px-3">Sec C (/34)</th>
-              <th class="py-3 px-3">Sec D (/12)</th>
-              <th class="py-3 px-3">Obj Total (/46)</th>
+              <th class="py-3 px-3 text-center">Score</th>
+              <th class="py-3 px-3 text-right">Attempts</th>
             </tr>
           </thead>
-          <tbody id="historyTableBody" class="divide-y divide-slate-100">
-            <tr><td colspan="10" class="py-6 text-center text-slate-400">No assessment records available yet.</td></tr>
+          <tbody id="historyUnifiedTableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">No assessment records available yet.</td></tr>
           </tbody>
         </table>
       </div>
@@ -722,7 +715,8 @@
       micStream: null,
       audioChunks: [],
       recStartedAt: 0,
-      speechRec: null
+      speechRec: null,
+      autoRecTimer: null
     };
 
     function showToast(msg) {
@@ -782,15 +776,19 @@
     function getAuthorizedMembersList() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.MEMBERS);
-        if (raw) {
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
       return DEFAULT_AUTHORIZED_MEMBERS.map(m => ({ ...m }));
     }
 
     function saveAuthorizedMembersList(list) {
+      if (!currentSession || currentSession.role !== "admin") {
+        showToast("Access Denied: Only an Admin can modify the database.");
+        return;
+      }
       try { localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(list)); } catch (e) {}
     }
 
@@ -850,15 +848,18 @@
       try { sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj)); } catch (e) {}
       document.getElementById("authGateModal").classList.add("hidden");
       document.getElementById("headerUserLabel").textContent = `${sessionObj.name} (${sessionObj.rollId})`;
+
       const isAdmin = sessionObj.role === "admin";
-      document.getElementById("adminNavTabBtn").classList.toggle("hidden", !isAdmin);
-      document.getElementById("adminMobileTabBtn").classList.toggle("hidden", !isAdmin);
+      document.querySelectorAll(".cand-only-tab").forEach(btn => btn.classList.toggle("hidden", isAdmin));
+      document.querySelectorAll(".admin-only-tab").forEach(btn => btn.classList.toggle("hidden", !isAdmin));
+
       const nameInput = document.getElementById("candFullName");
       const rollInput = document.getElementById("candRollId");
       if (nameInput) nameInput.value = sessionObj.name;
       if (rollInput) rollInput.value = sessionObj.rollId;
       onCandidateFieldInput();
-      if (isAdmin) renderAdminConsole();
+
+      navigateTab(isAdmin ? "admin" : "dashboard");
     }
 
     function restoreSavedSession() {
@@ -866,40 +867,96 @@
         const raw = sessionStorage.getItem(STORAGE_KEYS.SESSION);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.rollId) applySession(parsed);
+          if (parsed && parsed.rollId) {
+            applySession(parsed);
+            return;
+          }
         }
       } catch (e) {}
+      document.getElementById("authGateModal")?.classList.remove("hidden");
     }
 
     function logoutUser() {
+      clearInterval(examState.tickTimer);
+      stopVoiceCapture();
+      examState.active = false;
       currentSession = null;
       try { sessionStorage.removeItem(STORAGE_KEYS.SESSION); } catch (e) {}
-      document.getElementById("authGateModal").classList.remove("hidden");
-      navigateTab("dashboard");
+      document.getElementById("authGateModal")?.classList.remove("hidden");
+      showToast("Logged out successfully.");
     }
 
-    function navigateTab(tabId) {
-      if (examState.active && tabId !== "exam") {
-        showToast("Use Submit Test to finish your active assessment.");
+    function navigateTab(tabName) {
+      // Strictly block candidates from accessing the Admin & DB Console without redirecting
+      if (tabName === "admin" && (!currentSession || currentSession.role !== "admin")) {
+        showToast("Access Denied: Admin & DB Console is restricted to administrators only.");
         return;
       }
-      ["dashboard", "practice", "history", "admin", "exam", "report"].forEach(id => {
-        document.getElementById(`view-${id}`)?.classList.add("hidden");
+      // In Admin interface, hide Dashboard, Practice Hub, and History & Leaderboard; show only Admin & DB Console
+      if (currentSession && currentSession.role === "admin") {
+        tabName = "admin";
+        document.querySelectorAll(".cand-only-tab").forEach(btn => btn.classList.add("hidden"));
+        document.querySelectorAll(".admin-only-tab").forEach(btn => btn.classList.remove("hidden"));
+      }
+
+      const views = ["dashboard", "practice", "history", "admin", "exam", "report"];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== tabName);
       });
-      document.getElementById(`view-${tabId}`)?.classList.remove("hidden");
-      if (tabId === "history") renderHistoryLeaderboard();
-      if (tabId === "admin") renderAdminConsole();
+      document.querySelectorAll(".portal-tab-btn").forEach(btn => {
+        const isActive = btn.getAttribute("data-tab") === tabName;
+        const isAdminBtn = btn.classList.contains("admin-only-tab");
+        if (isAdminBtn) {
+          btn.className = isActive
+            ? "portal-tab-btn admin-only-tab px-3.5 py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition"
+            : "portal-tab-btn admin-only-tab px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        } else {
+          btn.className = isActive
+            ? "portal-tab-btn cand-only-tab px-3.5 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition"
+            : "portal-tab-btn cand-only-tab px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+      if (tabName === "history") renderHistoryLeaderboard();
+      if (tabName === "admin") renderAdminConsole();
     }
 
     function onCandidateFieldInput() {
-      const nameVal = (document.getElementById("candFullName").value || "").trim();
-      const rollVal = (document.getElementById("candRollId").value || "").trim().toUpperCase();
+      const nameVal = (document.getElementById("candFullName")?.value || "").trim();
+      const rollVal = (document.getElementById("candRollId")?.value || "").trim();
       const badge = document.getElementById("candidateVerifyBadge");
+      if (!badge) return;
       if (nameVal && rollVal) {
         badge.textContent = "✓ Verified";
         badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
       } else {
         badge.textContent = "Incomplete";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
+      }
+    }
+
+    function updateHardwareVerifyBadge() {
+      const badge = document.getElementById("hardwareVerifyBadge");
+      const spkCard = document.getElementById("speakerCardBox");
+      const micCard = document.getElementById("micCardBox");
+
+      if (spkCard) {
+        spkCard.className = hardwareState.speakerVerified
+          ? "p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/40 space-y-2.5 transition"
+          : "p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5 transition";
+      }
+      if (micCard) {
+        micCard.className = hardwareState.micVerified
+          ? "p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/40 space-y-2.5 transition"
+          : "p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5 transition";
+      }
+
+      if (!badge) return;
+      if (hardwareState.speakerVerified && hardwareState.micVerified) {
+        badge.textContent = "✓ Both Verified";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        badge.textContent = "Pending Checks";
         badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
       }
     }
@@ -919,6 +976,7 @@
       hardwareState.speakerVerified = true;
       document.getElementById("speakerCheckStatus").textContent = "✓ Verified";
       document.getElementById("speakerCheckStatus").className = "text-[11px] font-extrabold text-emerald-700";
+      updateHardwareVerifyBadge();
       showToast("Speaker check passed!");
     }
 
@@ -933,6 +991,7 @@
       document.getElementById("micLevelBar").style.width = "100%";
       document.getElementById("micCheckStatus").textContent = "✓ Verified";
       document.getElementById("micCheckStatus").className = "text-[11px] font-extrabold text-emerald-700";
+      updateHardwareVerifyBadge();
       showToast("Microphone check passed!");
     }
 
@@ -941,20 +1000,33 @@
       const rollVal = (document.getElementById("candRollId").value || "").trim();
       const alertBox = document.getElementById("dashboardGateAlert");
       const alertText = document.getElementById("dashboardGateAlertText");
+      const hwCard = document.getElementById("hardwareVerifyCard");
+      const candCard = document.getElementById("candidateVerifyCard");
 
       if (!nameVal || !rollVal) {
         navigateTab("dashboard");
         alertText.textContent = "Enter both your Full Name and Roll ID before launching the assessment.";
         alertBox.classList.remove("hidden");
+        candCard?.classList.add("ring-2", "ring-rose-500");
+        candCard?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
-      if (!hardwareState.speakerVerified) runSpeakerVerification();
-      if (!hardwareState.micVerified) {
-        hardwareState.micVerified = true;
-        document.getElementById("micLevelBar").style.width = "100%";
-        document.getElementById("micCheckStatus").textContent = "✓ Verified";
-        document.getElementById("micCheckStatus").className = "text-[11px] font-extrabold text-emerald-700";
+      candCard?.classList.remove("ring-2", "ring-rose-500");
+
+      if (!hardwareState.speakerVerified || !hardwareState.micVerified) {
+        const missing = [];
+        if (!hardwareState.speakerVerified) missing.push("Speaker Check");
+        if (!hardwareState.micVerified) missing.push("Microphone Check");
+        navigateTab("dashboard");
+        alertText.textContent = `Please complete mandatory hardware verification before starting: ${missing.join(" and ")}.`;
+        alertBox.classList.remove("hidden");
+        hwCard?.classList.add("ring-2", "ring-rose-500");
+        hwCard?.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast(`Complete ${missing.join(" & ")} first!`);
+        return false;
       }
+
+      hwCard?.classList.remove("ring-2", "ring-rose-500");
       alertBox.classList.add("hidden");
       return true;
     }
@@ -1218,6 +1290,7 @@
     }
 
     function loadSectionAItem() {
+      clearTimeout(examState.autoRecTimer);
       const item = examState.secAItems[examState.secAIdx];
       examState.questionLeft = item.limitSec;
       document.getElementById("examQuestionCounter").textContent = `Question ${examState.secAIdx + 1} of 23`;
@@ -1239,6 +1312,26 @@
         document.getElementById("liveTranscriptDisplay").innerHTML = "Speak into your microphone to capture live transcript...";
         document.getElementById("liveFluencyStats")?.classList.add("hidden");
         document.getElementById("liveFluencyHint")?.classList.add("hidden");
+      }
+
+      // Auto-start recording after 5 seconds for Section A Part 1 (Read Aloud)
+      if (item.type === "read") {
+        const lbl = document.getElementById("recStateLabel");
+        let waitLeft = 5;
+        if (lbl) lbl.textContent = `Auto-recording starts in ${waitLeft}s...`;
+        const scheduleTick = () => {
+          examState.autoRecTimer = setTimeout(() => {
+            if (!examState.active || examState.currentSection !== "A" || examState.secAItems[examState.secAIdx]?.id !== item.id || examState.isRecording) return;
+            waitLeft--;
+            if (waitLeft > 0) {
+              if (lbl) lbl.textContent = `Auto-recording starts in ${waitLeft}s...`;
+              scheduleTick();
+            } else {
+              startVoiceCapture(item.id);
+            }
+          }, 1000);
+        };
+        scheduleTick();
       }
       updateTimerDisplays();
     }
@@ -1409,6 +1502,7 @@
     }
 
     async function startVoiceCapture(itemId) {
+      clearTimeout(examState.autoRecTimer);
       stopVoiceCapture();
       examState.isRecording = true;
       examState.recStartedAt = Date.now();
@@ -1419,6 +1513,7 @@
       const lbl = document.getElementById("recStateLabel");
       if (lbl) lbl.textContent = "Recording live audio...";
       document.querySelectorAll("#liveWaveBars > span").forEach(s => s.classList.add("wave-active"));
+      playRecordingBeep();
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
@@ -1451,8 +1546,10 @@
     }
 
     function stopVoiceCapture() {
+      clearTimeout(examState.autoRecTimer);
       if (!examState.isRecording) return;
       examState.isRecording = false;
+      playRecordingBeep();
       document.querySelectorAll("#liveWaveBars > span").forEach(s => s.classList.remove("wave-active"));
       const btn = document.getElementById("recToggleBtn");
       if (btn) btn.textContent = "🎙️ Start Recording";
@@ -1462,6 +1559,24 @@
         try { examState.speechRec.stop(); } catch (e) {}
         examState.speechRec = null;
       }
+    }
+
+    function playRecordingBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
     }
 
     function loadSectionCItem() {
@@ -1565,60 +1680,120 @@
 
       const candName = (document.getElementById("candFullName").value || "").trim() || "Candidate";
       const candRoll = (document.getElementById("candRollId").value || "").trim().toUpperCase() || "N/A";
-      const modeName = examState.drillSection ? `Section ${examState.drillSection} Drill` : "Full 58-Min Mock";
+      const drill = examState.drillSection;
+      const modeName = drill ? `Section ${drill} Drill` : "Full 58-Min Mock";
       const totalObj = scoreC + scoreD;
       const objPct = Math.round((totalObj / 46) * 100);
       const totalSpeak = recA + recB;
 
       document.getElementById("reportHeaderMeta").textContent = `Candidate: ${candName} • Roll ID: ${candRoll} • Mode: ${modeName}`;
+
+      // Show only the practiced section card during a Practice Hub drill, or all 4 cards for a Full Assessment
+      const cardA = document.getElementById("repSecAScore")?.parentElement;
+      const cardB = document.getElementById("repSecBScore")?.parentElement;
+      const cardC = document.getElementById("repSecCScore")?.parentElement;
+      const cardD = document.getElementById("repSecDScore")?.parentElement;
+
+      if (cardA) cardA.classList.toggle("hidden", Boolean(drill && drill !== "A"));
+      if (cardB) cardB.classList.toggle("hidden", Boolean(drill && drill !== "B"));
+      if (cardC) cardC.classList.toggle("hidden", Boolean(drill && drill !== "C"));
+      if (cardD) cardD.classList.toggle("hidden", Boolean(drill && drill !== "D"));
+
       document.getElementById("repSecAScore").textContent = `${recA} / 23`;
       document.getElementById("repSecBScore").textContent = `${recB} / 3`;
       document.getElementById("repSecCScore").textContent = `${scoreC} / 34`;
       document.getElementById("repSecDScore").textContent = `${scoreD} / 12`;
 
-      document.getElementById("repTotalObjMarks").textContent = `${totalObj} / 46`;
-      document.getElementById("repTotalObjPct").textContent = `${objPct}% Overall Objective Score`;
-      document.getElementById("repTotalSpeaking").textContent = `${totalSpeak} / 26 Recorded`;
-
       const statusBadge = document.getElementById("repResultStatusBadge");
-      if (objPct >= 75 && totalSpeak >= 20) {
-        statusBadge.textContent = "✓ Shortlist Ready (Passed)";
-        statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-      } else if (objPct >= 50) {
-        statusBadge.textContent = "Needs Practice (Average)";
-        statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30";
-      } else {
-        statusBadge.textContent = "Retake Recommended";
-        statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+      if (!drill) {
+        document.getElementById("repTotalObjMarks").textContent = `${totalObj} / 46`;
+        document.getElementById("repTotalObjPct").textContent = `${objPct}% Overall Objective Score`;
+        document.getElementById("repTotalSpeaking").textContent = `${totalSpeak} / 26 Recorded`;
+
+        if (objPct >= 75 && totalSpeak >= 20) {
+          statusBadge.textContent = "✓ Shortlist Ready (Passed)";
+          statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        } else if (objPct >= 50) {
+          statusBadge.textContent = "Needs Practice (Average)";
+          statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+        } else {
+          statusBadge.textContent = "Retake Recommended";
+          statusBadge.className = "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+        }
+      } else if (drill === "A") {
+        const pctA = Math.round((recA / 23) * 100);
+        document.getElementById("repTotalObjMarks").textContent = `${recA} / 23`;
+        document.getElementById("repTotalObjPct").textContent = `${pctA}% Section A Recorded`;
+        document.getElementById("repTotalSpeaking").textContent = `${recA} / 23 Prompts`;
+        statusBadge.textContent = pctA >= 80 ? "✓ Section A Strong" : "Practice More";
+        statusBadge.className = pctA >= 80
+          ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      } else if (drill === "B") {
+        const pctB = Math.round((recB / 3) * 100);
+        document.getElementById("repTotalObjMarks").textContent = `${recB} / 3`;
+        document.getElementById("repTotalObjPct").textContent = `${pctB}% Section B Recorded`;
+        document.getElementById("repTotalSpeaking").textContent = `${recB} / 3 Speeches`;
+        statusBadge.textContent = recB === 3 ? "✓ Section B Complete" : "Practice More";
+        statusBadge.className = recB === 3
+          ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      } else if (drill === "C") {
+        const pctC = Math.round((scoreC / 34) * 100);
+        document.getElementById("repTotalObjMarks").textContent = `${scoreC} / 34`;
+        document.getElementById("repTotalObjPct").textContent = `${pctC}% Section C Accuracy`;
+        document.getElementById("repTotalSpeaking").textContent = "Grammar Drill";
+        statusBadge.textContent = pctC >= 75 ? "✓ Section C Passed" : pctC >= 50 ? "Needs Practice" : "Retake Recommended";
+        statusBadge.className = pctC >= 75
+          ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : pctC >= 50
+            ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30"
+            : "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+      } else if (drill === "D") {
+        const pctD = Math.round((scoreD / 12) * 100);
+        document.getElementById("repTotalObjMarks").textContent = `${scoreD} / 12`;
+        document.getElementById("repTotalObjPct").textContent = `${pctD}% Section D Accuracy`;
+        document.getElementById("repTotalSpeaking").textContent = "Listening Drill";
+        statusBadge.textContent = pctD >= 75 ? "✓ Section D Passed" : pctD >= 50 ? "Needs Practice" : "Retake Recommended";
+        statusBadge.className = pctD >= 75
+          ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+          : pctD >= 50
+            ? "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30"
+            : "inline-flex px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30";
       }
 
       const rows = [
-        ...examState.secAItems.map((it, idx) => {
+        ...(!drill || drill === "A" ? examState.secAItems.map((it, idx) => {
           const rec = examState.recordings[it.id];
           const ok = Boolean(rec);
           const accBadge = rec && typeof rec.accuracy === "number" ? ` &bull; ${rec.accuracy}% Match` : "";
           const trHtml = rec && rec.highlightedHtml ? `<div class="w-full text-[11px] pt-1 border-t border-slate-200/70"><strong>You Read:</strong> ${rec.highlightedHtml}</div>` : "";
           return `<div class="p-3 rounded-xl border ${ok ? "border-blue-200 bg-blue-50/50" : "border-slate-200 bg-slate-50"} text-xs space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span><strong>Sec A #${idx + 1}:</strong> ${it.text}</span><span class="font-extrabold ${ok ? "text-emerald-700" : "text-slate-400"}">${ok ? `✓ Recorded${accBadge}` : "Skipped"}</span></div>${trHtml}</div>`;
-        }),
-        ...examState.secBItems.map((t, idx) => {
+        }) : []),
+        ...(!drill || drill === "B" ? examState.secBItems.map((t, idx) => {
           const ok = Boolean(examState.recordings[`B_${idx + 1}`]);
           return `<div class="p-3 rounded-xl border ${ok ? "border-indigo-200 bg-indigo-50/50" : "border-slate-200 bg-slate-50"} text-xs flex flex-wrap items-center justify-between gap-2"><span><strong>Sec B #${idx + 1}:</strong> ${t}</span><span class="font-extrabold ${ok ? "text-emerald-700" : "text-slate-400"}">${ok ? "✓ Recorded" : "Skipped"}</span></div>`;
-        }),
-        ...examState.secCItems.map((q, idx) => {
-          const userAns = examState.secCAnswers[q.id];
-          const isCorrect = userAns === q.answer;
-          return `<div class="p-3 rounded-xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"} text-xs space-y-1"><div class="flex items-center justify-between gap-2"><strong>Sec C #${idx + 1} (${q.category})</strong><span class="font-extrabold ${isCorrect ? "text-emerald-700" : "text-rose-700"}">${isCorrect ? "✓ Correct" : userAns ? "✗ Incorrect" : "Not Answered"}</span></div><div>${q.question}</div><div class="flex flex-wrap gap-4"><span>Your Answer: <strong>${userAns || "None"}</strong></span><span>Correct Answer: <strong class="text-emerald-800">${q.answer}</strong></span></div></div>`;
-        }),
-        ...examState.secDBriefings.flatMap((b, bIdx) => b.mcqs.map((m, mIdx) => {
-          const userAns = examState.secDAnswers[m.id];
-          const isCorrect = userAns === m.answer;
-          return `<div class="p-3 rounded-xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"} text-xs space-y-1"><div class="flex items-center justify-between gap-2"><strong>Sec D (B${bIdx + 1} Q${mIdx + 1})</strong><span class="font-extrabold ${isCorrect ? "text-emerald-700" : "text-rose-700"}">${isCorrect ? "✓ Correct" : userAns ? "✗ Incorrect" : "Not Answered"}</span></div><div>${m.question}</div><div class="flex flex-wrap gap-4"><span>Your Answer: <strong>${userAns || "None"}</strong></span><span>Correct Answer: <strong class="text-emerald-800">${m.answer}</strong></span></div></div>`;
-        }))
+        }) : []),
+        ...(!drill || drill === "C" ? examState.secCItems.map((q, idx) => {
+          const ans = examState.secCAnswers[q.id];
+          const isCorrect = ans === q.answer;
+          const badge = !ans ? "Not Answered" : isCorrect ? "✓ Correct" : "✗ Incorrect";
+          const badgeCls = !ans ? "text-slate-400" : isCorrect ? "text-emerald-700" : "text-rose-700";
+          return `<div class="p-3 rounded-xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : ans ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50"} text-xs space-y-1"><div class="flex flex-wrap items-center justify-between gap-2"><span><strong>Sec C #${idx + 1}:</strong> ${q.question}</span><span class="font-extrabold ${badgeCls}">${badge}</span></div><div class="text-[11px] text-slate-600">Your Answer: <strong>${ans || "—"}</strong> &bull; Correct: <strong class="text-emerald-700">${q.answer}</strong></div></div>`;
+        }) : []),
+        ...(!drill || drill === "D" ? examState.secDBriefings.flatMap((b, bIdx) => b.mcqs.map((m, mIdx) => {
+          const ans = examState.secDAnswers[m.id];
+          const isCorrect = ans === m.answer;
+          const badge = !ans ? "Not Answered" : isCorrect ? "✓ Correct" : "✗ Incorrect";
+          const badgeCls = !ans ? "text-slate-400" : isCorrect ? "text-emerald-700" : "text-rose-700";
+          return `<div class="p-3 rounded-xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : ans ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50"} text-xs space-y-1"><div class="flex flex-wrap items-center justify-between gap-2"><span><strong>Sec D #${bIdx * 3 + mIdx + 1}:</strong> ${m.question}</span><span class="font-extrabold ${badgeCls}">${badge}</span></div><div class="text-[11px] text-slate-600">Your Answer: <strong>${ans || "—"}</strong> &bull; Correct: <strong class="text-emerald-700">${m.answer}</strong></div></div>`;
+        })) : [])
       ];
+
       document.getElementById("reportAllSectionsList").innerHTML = rows.join("");
 
-      const record = {
-        timestamp: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+      const attempt = {
+        timestamp: new Date().toLocaleString(),
         candidate: candName,
         rollId: candRoll,
         mode: modeName,
@@ -1626,42 +1801,125 @@
         secB: recB,
         secC: scoreC,
         secD: scoreD,
-        objTotal: scoreC + scoreD
+        objTotal: totalObj
       };
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.ATTEMPTS);
-        const arr = raw ? JSON.parse(raw) : [];
-        arr.unshift(record);
-        localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(arr.slice(0, 100)));
+        const prev = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS) || "[]");
+        prev.unshift(attempt);
+        localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(prev.slice(0, 100)));
       } catch (e) {}
 
       navigateTab("report");
-      showToast("Assessment submitted! All-sections report ready.");
+      showToast("Assessment submitted! Complete report generated.");
+    }
+
+    function getAttemptScorePercentage(r) {
+      const mode = String(r.mode || "");
+      if (mode.includes("Section A")) {
+        return Math.round(((r.secA || 0) / 23) * 100);
+      } else if (mode.includes("Section B")) {
+        return Math.round(((r.secB || 0) / 3) * 100);
+      } else if (mode.includes("Section C")) {
+        return Math.round(((r.secC || 0) / 34) * 100);
+      } else if (mode.includes("Section D")) {
+        return Math.round(((r.secD || 0) / 12) * 100);
+      }
+      // Full Assessment: Objective score out of 46
+      return Math.round(((r.objTotal || 0) / 46) * 100);
+    }
+
+    function renderGroupedLeaderboardTable(tbodyId, records, prefix, emptyMessage) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">${emptyMessage}</td></tr>`;
+        return;
+      }
+
+      const groupedMap = new Map();
+      records.forEach(r => {
+        const key = (r.rollId && r.rollId !== "N/A")
+          ? String(r.rollId).trim().toUpperCase()
+          : String(r.candidate || "").trim().toLowerCase();
+        const pct = getAttemptScorePercentage(r);
+
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, {
+            key,
+            candidate: r.candidate,
+            rollId: r.rollId,
+            latest: r,
+            totalPct: pct,
+            attempts: [{ ...r, pct }]
+          });
+        } else {
+          const entry = groupedMap.get(key);
+          entry.attempts.push({ ...r, pct });
+          entry.totalPct += pct;
+        }
+      });
+
+      const groupedList = Array.from(groupedMap.values())
+        .map(entry => ({
+          ...entry,
+          avgPct: Math.round(entry.totalPct / entry.attempts.length)
+        }))
+        .sort((a, b) => b.avgPct - a.avgPct);
+
+      tbody.innerHTML = groupedList.map((entry, i) => {
+        const latest = entry.latest;
+        const safeKey = `${prefix}_${String(entry.key).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+        const count = entry.attempts.length;
+
+        const detailsRows = entry.attempts.map((a, idx) => `
+          <div class="flex flex-wrap items-center justify-between gap-3 py-2 px-3 rounded-lg bg-white border border-slate-200 text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">#${count - idx}</span>
+              <span class="text-slate-500">${a.timestamp}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-600 font-semibold">${a.mode || "Full Assessment"}</span>
+            </div>
+            <div class="font-extrabold text-blue-700">Score: ${a.pct}%</div>
+          </div>
+        `).join("");
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-bold text-slate-400">${i + 1}</td>
+            <td class="py-3 px-3 text-slate-500">${latest.timestamp}</td>
+            <td class="py-3 px-3 font-bold text-slate-900">${entry.candidate}</td>
+            <td class="py-3 px-3 font-mono">${entry.rollId}</td>
+            <td class="py-3 px-3 text-center font-extrabold text-blue-700">${entry.avgPct}%</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="toggleCandidateHistory('${safeKey}')" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-extrabold transition">
+                ${count} ${count === 1 ? "attempt" : "attempts"} &#9662;
+              </button>
+            </td>
+          </tr>
+          <tr id="hist_detail_${safeKey}" class="hidden bg-slate-50">
+            <td colspan="6" class="p-3 space-y-2">
+              <div class="text-[11px] font-bold text-slate-600">All recorded attempts for ${entry.candidate} (${entry.rollId}) &bull; Overall Average: <span class="text-blue-700">${entry.avgPct}%</span></div>
+              ${detailsRows}
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderHistoryLeaderboard() {
-      const tbody = document.getElementById("historyTableBody");
-      if (!tbody) return;
       let list = [];
       try { list = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS) || "[]"); } catch (e) {}
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">No assessment records available yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list.map((r, i) => `
-        <tr>
-          <td class="py-3 px-3 font-bold text-slate-400">${i + 1}</td>
-          <td class="py-3 px-3 text-slate-500">${r.timestamp}</td>
-          <td class="py-3 px-3 font-bold">${r.candidate}</td>
-          <td class="py-3 px-3 font-mono">${r.rollId}</td>
-          <td class="py-3 px-3">${r.mode}</td>
-          <td class="py-3 px-3 font-bold">${r.secA}/23</td>
-          <td class="py-3 px-3 font-bold">${r.secB}/3</td>
-          <td class="py-3 px-3 font-bold text-emerald-700">${r.secC}/34</td>
-          <td class="py-3 px-3 font-bold text-amber-700">${r.secD}/12</td>
-          <td class="py-3 px-3 font-extrabold text-blue-700">${r.objTotal} / 46</td>
-        </tr>
-      `).join("");
+
+      renderGroupedLeaderboardTable(
+        "historyUnifiedTableBody",
+        list,
+        "all",
+        "No assessment records available yet."
+      );
+    }
+
+    function toggleCandidateHistory(safeKey) {
+      const row = document.getElementById(`hist_detail_${safeKey}`);
+      if (row) row.classList.toggle("hidden");
     }
 
     function exportHistoryAsJson() {
@@ -1676,6 +1934,7 @@
     }
 
     function renderAdminConsole() {
+      if (!currentSession || currentSession.role !== "admin") return;
       const tbody = document.getElementById("adminMembersTableBody");
       if (!tbody) return;
       const members = getAuthorizedMembersList();
@@ -1693,6 +1952,10 @@
 
     function handleAdminAddMember(event) {
       event.preventDefault();
+      if (!currentSession || currentSession.role !== "admin") {
+        showToast("Access Denied: Admin login required.");
+        return;
+      }
       const name = (document.getElementById("adminNewMemberName").value || "").trim();
       const rollId = (document.getElementById("adminNewMemberRoll").value || "").trim().toUpperCase();
       const passcode = (document.getElementById("adminNewMemberPass").value || "").trim();
@@ -1710,6 +1973,10 @@
     }
 
     function handleAdminRemoveMember(rollId) {
+      if (!currentSession || currentSession.role !== "admin") {
+        showToast("Access Denied: Admin login required.");
+        return;
+      }
       const filtered = getAuthorizedMembersList().filter(m => m.rollId.toUpperCase() !== rollId.toUpperCase());
       saveAuthorizedMembersList(filtered);
       renderAdminConsole();
