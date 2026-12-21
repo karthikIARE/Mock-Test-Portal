@@ -185,7 +185,6 @@
     <!-- VIEW 1: DASHBOARD -->
     <section id="view-dashboard" class="space-y-6">
       <div class="relative overflow-hidden bg-black text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <!-- Subtle ambient glow matching Prepzo brand colors -->
         <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-blue-600/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-indigo-600/15 blur-3xl"></div>
 
@@ -214,7 +213,6 @@
 
       <!-- Candidate & Hardware Verification Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Candidate Profile Verification -->
         <div id="candidateVerifyCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 transition">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -235,7 +233,6 @@
           </div>
         </div>
 
-        <!-- Hardware Verification (Speakers & Mic) -->
         <div id="hardwareVerifyCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 transition">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -319,7 +316,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Section A Practice Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-5">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -336,7 +332,6 @@
           </button>
         </div>
 
-        <!-- Section B Practice Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-5">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -353,7 +348,6 @@
           </button>
         </div>
 
-        <!-- Section C Practice Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-5">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -370,7 +364,6 @@
           </button>
         </div>
 
-        <!-- Section D Practice Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-5">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
@@ -401,7 +394,6 @@
         </button>
       </div>
 
-      <!-- Unified Leaderboard Table -->
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3 overflow-x-auto">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -655,7 +647,6 @@
           </div>
         </div>
 
-        <!-- Overall Test Result Summary Banner -->
         <div class="p-5 rounded-2xl bg-slate-900 text-white grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div>
             <div class="text-[11px] uppercase tracking-wider text-blue-300 font-bold">Total Objective Result</div>
@@ -781,7 +772,6 @@
       const usedSet = new Set(store[bucketKey] || []);
       let available = pool.filter(item => !usedSet.has(idGetter(item)));
 
-      // If fewer unseen items remain than needed, reset this bucket to start a fresh cycle
       if (available.length < count) {
         store[bucketKey] = [];
         available = [...pool];
@@ -946,7 +936,6 @@
     }
 
     function buildQuestionSet() {
-      // Procedural 1,000+ Question Pools per Section (No Repetition)
       const subjects = [
         "Cloud architects", "Software engineers", "Agile delivery leads", "QA analysts",
         "DevOps specialists", "Data engineers", "Security teams", "Product managers",
@@ -971,7 +960,6 @@
         "scalable microservices handling peak seasonal traffic."
       ];
 
-      // Section A Pool: 1,000 Read Aloud + 1,000 Repeat Sentences (2,000 total)
       const secAReadPool = [];
       const secARepeatPool = [];
       for (let i = 0; i < 1000; i++) {
@@ -982,7 +970,6 @@
         secARepeatPool.push(`During sprint #${i + 1}, ${s.toLowerCase()} ${v} ${o}`);
       }
 
-      // Section B Pool: 1,000 Unique Extempore Topics
       const bStarters = [
         "How artificial intelligence is transforming", "Why clear communication matters in",
         "Balancing speed and quality in", "The future of hybrid work for",
@@ -1012,7 +999,6 @@
         secBPool.push(`${st} ${ct} ${ag}`);
       }
 
-      // Section C Pool: 1,000+ Grammar & Sentence Correction MCQs
       const cTemplates = [
         { cat: "Subject-Verb Agreement", q: (n) => `Neither the lead developer nor the ${n} engineers _____ aware of the outage.`, opts: ["were", "was", "is", "has been"], ans: "were" },
         { cat: "Tenses", q: (n) => `By tomorrow, sprint team #${n} _____ the automated regression suite.`, opts: ["will have completed", "completed", "completes", "was completing"], ans: "will have completed" },
@@ -1032,7 +1018,6 @@
         };
       });
 
-      // Section D Pool: 334 Briefings × 3 MCQs = 1,002 Listening Comprehension Questions
       const secDPool = Array.from({ length: 334 }, (_, bIdx) => {
         const startHour = (bIdx % 12) + 1;
         const latencyDrop = 15 + (bIdx % 40);
@@ -1048,7 +1033,6 @@
         };
       });
 
-      // Draw a strictly fresh, unseen 72-question exam from the 1,000+ pools
       const readLines = pickUnseenItems(secAReadPool, 13, "A_read", text => text).map((text, i) => ({
         id: `A_read_${i + 1}`,
         type: "read",
@@ -1082,14 +1066,14 @@
       clearInterval(examState.tickTimer);
       stopVoiceCapture();
       const bank = buildQuestionSet();
-      examState.secAItems = [...bank.readLines, ...bank.repeatLines];
+      examState.secAItems = shuffleArray([...bank.readLines, ...bank.repeatLines]);
       examState.secAIdx = 0;
-      examState.secBItems = bank.bTopics;
+      examState.secBItems = shuffleArray([...bank.bTopics]);
       examState.secBIdx = 0;
-      examState.secCItems = bank.cItems;
+      examState.secCItems = shuffleArray([...bank.cItems]);
       examState.secCIdx = 0;
       examState.secCAnswers = {};
-      examState.secDBriefings = bank.dBriefings;
+      examState.secDBriefings = shuffleArray([...bank.dBriefings]);
       examState.secDIdx = 0;
       examState.secDAnswers = {};
       examState.recordings = {};
@@ -1097,6 +1081,15 @@
       examState.drillSection = drillSection;
       examState.active = true;
       examState.totalLeft = drillSection ? SECTION_SECONDS[drillSection] : 3480;
+
+      // Strict Lock: Disable navigation tabs and logout button until assessment is completed
+      const navTabs = document.getElementById("desktopNavTabs");
+      if (navTabs) navTabs.classList.add("pointer-events-none", "opacity-40");
+      document.querySelectorAll("button[onclick='logoutUser()']").forEach(b => {
+        b.disabled = true;
+        b.classList.add("opacity-40", "cursor-not-allowed");
+      });
+
       navigateTab("exam");
       enterSection(drillSection || "A");
       startMasterClockTicker();
@@ -1228,7 +1221,6 @@
         document.getElementById("liveFluencyHint")?.classList.add("hidden");
       }
 
-      // Auto-start recording after 5 seconds for Section A Part 1 (Read Aloud)
       if (item.type === "read") {
         const lbl = document.getElementById("recStateLabel");
         let waitLeft = 5;
@@ -1249,6 +1241,7 @@
       }
       updateTimerDisplays();
     }
+
     function normalizeWord(w) {
       return String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
@@ -1268,7 +1261,6 @@
       const targetNormSet = targetWords.map(normalizeWord);
       let matchedCount = 0;
 
-      // Highlight every word: green if matched accurately, red if mispronounced / wrong / fluency break
       const highlightedHtml = spokenWords.map((rawWord, idx) => {
         const clean = normalizeWord(rawWord);
         const expectedAtPos = targetNormSet[idx] || "";
@@ -1586,6 +1578,14 @@
       stopVoiceCapture();
       examState.active = false;
 
+      // Unlock navigation tabs and logout button after submission
+      const navTabs = document.getElementById("desktopNavTabs");
+      if (navTabs) navTabs.classList.remove("pointer-events-none", "opacity-40");
+      document.querySelectorAll("button[onclick='logoutUser()']").forEach(b => {
+        b.disabled = false;
+        b.classList.remove("opacity-40", "cursor-not-allowed");
+      });
+
       const recA = examState.secAItems.filter(it => examState.recordings[it.id]).length;
       const recB = examState.secBItems.filter((_, i) => examState.recordings[`B_${i + 1}`]).length;
       const scoreC = examState.secCItems.filter(q => examState.secCAnswers[q.id] === q.answer).length;
@@ -1602,7 +1602,6 @@
 
       document.getElementById("reportHeaderMeta").textContent = `Candidate: ${candName} • Roll ID: ${candRoll} • Mode: ${modeName}`;
 
-      // Show only the practiced section card during a Practice Hub drill, or all 4 cards for a Full Assessment
       const cardA = document.getElementById("repSecAScore")?.parentElement;
       const cardB = document.getElementById("repSecBScore")?.parentElement;
       const cardC = document.getElementById("repSecCScore")?.parentElement;
@@ -1738,7 +1737,6 @@
       } else if (mode.includes("Section D")) {
         return Math.round(((r.secD || 0) / 12) * 100);
       }
-      // Full Assessment: Objective score out of 46
       return Math.round(((r.objTotal || 0) / 46) * 100);
     }
 
@@ -2039,6 +2037,10 @@
     }
 
     function logoutUser() {
+      if (examState.active) {
+        showToast("Assessment in progress! You must complete and submit the test before logging out.");
+        return;
+      }
       currentSession = null;
       try { localStorage.removeItem(STORAGE_KEYS.SESSION); } catch (e) {}
       clearInterval(examState.tickTimer);
@@ -2050,6 +2052,10 @@
     }
 
     function navigateTab(tab) {
+      if (examState.active && tab !== "exam" && tab !== "report") {
+        showToast("Assessment in progress! Complete and submit the test before leaving.");
+        return;
+      }
       if (tab === "admin" && (!currentSession || currentSession.role !== "admin")) {
         showToast("Access Denied: Admin privileges required.");
         return;
@@ -2101,6 +2107,15 @@
         badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200";
       }
     }
+
+    // Prevent accidental tab close or page refresh while an assessment is active
+    window.addEventListener("beforeunload", (e) => {
+      if (examState.active) {
+        e.preventDefault();
+        e.returnValue = "An assessment is currently in progress. You must complete and submit it before leaving.";
+        return e.returnValue;
+      }
+    });
 
     window.addEventListener("DOMContentLoaded", async () => {
       await syncBackendConnection();
